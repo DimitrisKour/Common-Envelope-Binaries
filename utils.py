@@ -6,30 +6,186 @@ import numpy as np
 import scipy.signal as signal
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import scienceplots
-plt.style.use(["science", "notebook", "grid"])
+from matplotlib.scale import SymmetricalLogScale
 
-rcparams = {"axes.linewidth" : 0.5,
-           "lines.linewidth" : 1.0,
+rcparams = {
+           "savefig.bbox" : "tight",
+           "agg.path.chunksize" : 10000,
            "font.family" : "serif",
            "font.size" : 22,
            "legend.fontsize" : 16,
-           "agg.path.chunksize" : 10000,
            "legend.loc" : "upper right",
            "mathtext.fontset" : "stix",
-           "text.usetex" : True}
+           "text.usetex" : True,
+
+           # Set x axis
+           "xtick.direction" : "in",
+           "xtick.major.size" : 6,
+           "xtick.major.width" : 1,
+           "xtick.minor.size" : 3,
+           "xtick.minor.width" : 1,
+           "xtick.minor.visible" : True,
+           "xtick.top" : True,
+
+           # Set y axis
+           "ytick.direction" : "in",
+           "ytick.major.size" : 6,
+           "ytick.major.width" : 1,
+           "ytick.minor.size" : 3,
+           "ytick.minor.width" : 1,
+           "ytick.minor.visible" : True,
+           "ytick.right" : True,
+
+           # Set line widths
+           "axes.linewidth" : 0.5,
+           "grid.linewidth" : 0.5,
+           "lines.linewidth" : 1.,
+
+           # Grid lines
+           "axes.grid" : True,
+           "axes.axisbelow" : True,
+           "grid.linestyle" : "--",
+           "grid.color" : "k",
+           "grid.alpha" : 0.5,
+           "grid.linewidth" : 0.5,
+
+           # Legend
+           "legend.frameon" : True,
+           "legend.framealpha" : 1.0,
+           "legend.fancybox" : True,
+           "legend.numpoints" : 1,
+
+           # Fontsizes
+           "xtick.labelsize" : 16,
+           "ytick.labelsize" : 16,
+           "legend.fontsize" : 16,
+           "legend.title_fontsize" : 16,
+           "axes.titlesize" : 16,
+           "axes.labelsize" : 16,
+           }
+
 mpl.rcParams.update(rcparams)
 
-######### Defining some solvers. #########
+# ----------------------------------------------------------------------------
+# Define some constants.
+# ----------------------------------------------------------------------------
+
+# Defining c in R_sun * days^{-1}.
+
+c = 3 * 1e8 * (1.43678e-9) * (1.1574e-5)**(-1)
+
+# Defining G in Rsun^3 * Msun^(-1) * days^(-2).
+
+G = 6.67e-11 * (1.43678e-9)**3 * (5e-31)**(-1) * (1.1574e-5)**(-2)
+
+# Defining k_B in Rsun^2 * Msun * days^(-2) * K^(-1)
+
+k_B = 1.380649 * 10**(-23) * (1.43678e-9)**(2) * (5e-31) * (1.1574e-5)**(-2)
+
+# Defining the proton mass in Msun.
+
+m_p = 1.67262192 * (10**(-27)) * (5e-31)
+
+# Defining the radius of H+ in Rsun.
+
+rHp = 10 * 10**(-12) * 1.4367816091954e-9
+
+# ----------------------------------------------------------------------------
+# Define some solvers.
+# ----------------------------------------------------------------------------
+
+def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False):
+    
+    """
+    Performs the Dormand - Prince method for a system of 4 ODEs.
+    Returns the lists x, y1, y2, y3, y4.
+    """
+    
+    y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
+    n = int((xf - x0) / h) ; x = np.linspace(x0, xf, n)
+
+    for i in range(n - 1):
+        k1 = h * f1(x[i], y1[i], y2[i], y3[i], y4[i])
+        l1 = h * f2(x[i], y1[i], y2[i], y3[i], y4[i])
+        m1 = h * f3(x[i], y1[i], y2[i], y3[i], y4[i])
+        n1 = h * f4(x[i], y1[i], y2[i], y3[i], y4[i])
+
+        k2 = h * f1(x[i] + 1/5 * h, y1[i] + 1/5 * k1, y2[i] + 1/5 * l1, y3[i] + 1/5 * m1, y4[i] + 1/5 * n1)
+        l2 = h * f2(x[i] + 1/5 * h, y1[i] + 1/5 * k1, y2[i] + 1/5 * l1, y3[i] + 1/5 * m1, y4[i] + 1/5 * n1)
+        m2 = h * f3(x[i] + 1/5 * h, y1[i] + 1/5 * k1, y2[i] + 1/5 * l1, y3[i] + 1/5 * m1, y4[i] + 1/5 * n1)
+        n2 = h * f4(x[i] + 1/5 * h, y1[i] + 1/5 * k1, y2[i] + 1/5 * l1, y3[i] + 1/5 * m1, y4[i] + 1/5 * n1)
+
+        k3 = h * f1(x[i] + 3/10 * h, y1[i] + 3/40 * k1 + 9/40 * k2, y2[i] + 3/40 * l1 + 9/40 * l2, y3[i] + 3/40 * m1 + 9/40 * m2, y4[i] + 3/40 * n1 + 9/40 * n2)
+        l3 = h * f2(x[i] + 3/10 * h, y1[i] + 3/40 * k1 + 9/40 * k2, y2[i] + 3/40 * l1 + 9/40 * l2, y3[i] + 3/40 * m1 + 9/40 * m2, y4[i] + 3/40 * n1 + 9/40 * n2)
+        m3 = h * f3(x[i] + 3/10 * h, y1[i] + 3/40 * k1 + 9/40 * k2, y2[i] + 3/40 * l1 + 9/40 * l2, y3[i] + 3/40 * m1 + 9/40 * m2, y4[i] + 3/40 * n1 + 9/40 * n2)
+        n3 = h * f4(x[i] + 3/10 * h, y1[i] + 3/40 * k1 + 9/40 * k2, y2[i] + 3/40 * l1 + 9/40 * l2, y3[i] + 3/40 * m1 + 9/40 * m2, y4[i] + 3/40 * n1 + 9/40 * n2)
+
+        k4 = h * f1(x[i] + 4/5 * h, y1[i] + 44/45 * k1 - 56/15 * k2 + 32/9 * k3, y2[i] + 44/45 * l1 - 56/15 * l2 + 32/9 * l3,\
+        y3[i] + 44/45 * m1 - 56/15 * m2 + 32/9 * m3, y4[i] + 44/45 * n1 - 56/15 * n2 + 32/9 * n3)
+        l4 = h * f2(x[i] + 4/5 * h, y1[i] + 44/45 * k1 - 56/15 * k2 + 32/9 * k3, y2[i] + 44/45 * l1 - 56/15 * l2 + 32/9 * l3,\
+        y3[i] + 44/45 * m1 - 56/15 * m2 + 32/9 * m3, y4[i] + 44/45 * n1 - 56/15 * n2 + 32/9 * n3)
+        m4 = h * f3(x[i] + 4/5 * h, y1[i] + 44/45 * k1 - 56/15 * k2 + 32/9 * k3, y2[i] + 44/45 * l1 - 56/15 * l2 + 32/9 * l3,\
+        y3[i] + 44/45 * m1 - 56/15 * m2 + 32/9 * m3, y4[i] + 44/45 * n1 - 56/15 * n2 + 32/9 * n3)
+        n4 = h * f4(x[i] + 4/5 * h, y1[i] + 44/45 * k1 - 56/15 * k2 + 32/9 * k3, y2[i] + 44/45 * l1 - 56/15 * l2 + 32/9 * l3,\
+        y3[i] + 44/45 * m1 - 56/15 * m2 + 32/9 * m3, y4[i] + 44/45 * n1 - 56/15 * n2 + 32/9 * n3)
+
+        k5 = h * f1(x[i] + 8/9 * h, y1[i] + 19372/6561 * k1 - 25360/2187 * k2 + 64448/6561 * k3 - 212/729 * k4,\
+        y2[i] + 19372/6561 * l1 - 25360/2187 * l2 + 64448/6561 * l3 - 212/729 * l4, y3[i] + 19372/6561 * m1 - 25360/2187 * m2 + 64448/6561 * m3 - 212/729 * m4,\
+        y4[i] + 19372/6561 * n1 - 25360/2187 * n2 + 64448/6561 * n3 - 212/729 * n4)
+        l5 = h * f2(x[i] + 8/9 * h, y1[i] + 19372/6561 * k1 - 25360/2187 * k2 + 64448/6561 * k3 - 212/729 * k4,\
+        y2[i] + 19372/6561 * l1 - 25360/2187 * l2 + 64448/6561 * l3 - 212/729 * l4, y3[i] + 19372/6561 * m1 - 25360/2187 * m2 + 64448/6561 * m3 - 212/729 * m4,\
+        y4[i] + 19372/6561 * n1 - 25360/2187 * n2 + 64448/6561 * n3 - 212/729 * n4)
+        m5 = h * f3(x[i] + 8/9 * h, y1[i] + 19372/6561 * k1 - 25360/2187 * k2 + 64448/6561 * k3 - 212/729 * k4,\
+        y2[i] + 19372/6561 * l1 - 25360/2187 * l2 + 64448/6561 * l3 - 212/729 * l4, y3[i] + 19372/6561 * m1 - 25360/2187 * m2 + 64448/6561 * m3 - 212/729 * m4,\
+        y4[i] + 19372/6561 * n1 - 25360/2187 * n2 + 64448/6561 * n3 - 212/729 * n4)
+        n5 = h * f4(x[i] + 8/9 * h, y1[i] + 19372/6561 * k1 - 25360/2187 * k2 + 64448/6561 * k3 - 212/729 * k4,\
+        y2[i] + 19372/6561 * l1 - 25360/2187 * l2 + 64448/6561 * l3 - 212/729 * l4, y3[i] + 19372/6561 * m1 - 25360/2187 * m2 + 64448/6561 * m3 - 212/729 * m4,\
+        y4[i] + 19372/6561 * n1 - 25360/2187 * n2 + 64448/6561 * n3 - 212/729 * n4)
+
+        k6 = h * f1(x[i] + 1 * h, y1[i] + 9017/3168 * k1 - 355/33 * k2 + 46732/5247 * k3 + 49/176 * k4 - 5103/18656 * k5,\
+        y2[i] + 9017/3168 * l1 - 355/33 * l2 + 46732/5247 * l3 + 49/176 * l4 - 5103/18656 * l5, y3[i] + 9017/3168 * m1 - 355/33 * m2 + 46732/5247 * m3 + 49/176 * m4 - 5103/18656 * m5,\
+        y4[i] + 9017/3168 * n1 - 355/33 * n2 + 46732/5247 * n3 + 49/176 * n4 - 5103/18656 * n5)
+        l6 = h * f2(x[i] + 1 * h, y1[i] + 9017/3168 * k1 - 355/33 * k2 + 46732/5247 * k3 + 49/176 * k4 - 5103/18656 * k5,\
+        y2[i] + 9017/3168 * l1 - 355/33 * l2 + 46732/5247 * l3 + 49/176 * l4 - 5103/18656 * l5, y3[i] + 9017/3168 * m1 - 355/33 * m2 + 46732/5247 * m3 + 49/176 * m4 - 5103/18656 * m5,\
+        y4[i] + 9017/3168 * n1 - 355/33 * n2 + 46732/5247 * n3 + 49/176 * n4 - 5103/18656 * n5)
+        m6 = h * f3(x[i] + 1 * h, y1[i] + 9017/3168 * k1 - 355/33 * k2 + 46732/5247 * k3 + 49/176 * k4 - 5103/18656 * k5,\
+        y2[i] + 9017/3168 * l1 - 355/33 * l2 + 46732/5247 * l3 + 49/176 * l4 - 5103/18656 * l5, y3[i] + 9017/3168 * m1 - 355/33 * m2 + 46732/5247 * m3 + 49/176 * m4 - 5103/18656 * m5,\
+        y4[i] + 9017/3168 * n1 - 355/33 * n2 + 46732/5247 * n3 + 49/176 * n4 - 5103/18656 * n5)
+        n6 = h * f4(x[i] + 1 * h, y1[i] + 9017/3168 * k1 - 355/33 * k2 + 46732/5247 * k3 + 49/176 * k4 - 5103/18656 * k5,\
+        y2[i] + 9017/3168 * l1 - 355/33 * l2 + 46732/5247 * l3 + 49/176 * l4 - 5103/18656 * l5, y3[i] + 9017/3168 * m1 - 355/33 * m2 + 46732/5247 * m3 + 49/176 * m4 - 5103/18656 * m5,\
+        y4[i] + 9017/3168 * n1 - 355/33 * n2 + 46732/5247 * n3 + 49/176 * n4 - 5103/18656 * n5)
+
+        temp1 = y1[i] + 35/384 * k1 + 0 * k2 + 500/1113 * k3 + 125/192 * k4 + -2187/6784 * k5 + 11/84 * k6
+        temp2 = y2[i] + 35/384 * l1 + 0 * l2 + 500/1113 * l3 + 125/192 * l4 + -2187/6784 * l5 + 11/84 * l6
+        temp3 = y3[i] + 35/384 * m1 + 0 * m2 + 500/1113 * m3 + 125/192 * m4 + -2187/6784 * m5 + 11/84 * m6
+        temp4 = y4[i] + 35/384 * n1 + 0 * n2 + 500/1113 * n3 + 125/192 * n4 + -2187/6784 * n5 + 11/84 * n6
+
+        if GB == True:
+            if temp1 <= (R1 + R2):
+                break
+        else:
+            if temp1 <= R2:
+                break
+
+        y1.append(temp1)
+        y2.append(temp2)
+        y3.append(temp3)
+        y4.append(temp4)
+
+        x_max = x[i]
+
+    x = np.linspace(x0, x_max, len(y1))
+
+    return x, y1, y2, y3, y4
 
 def RKF_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False):
     
     """
-    Performs the Runge - Kutta - Fehlberg method for a system of 6 ODEs.
-    Returns the lists x, y1, y2, y3, y4, y5, y6.
+    Performs the Runge - Kutta - Fehlberg method for a system of 4 ODEs.
+    Returns the lists x, y1, y2, y3, y4.
     """
     
-    y1 = [y1i] ; y2 = [y2i] ; y3 = [y3i] ; y4 = [y4i]
+    y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     n = int((xf-x0)/h) ; x = np.linspace(x0, xf, n)
     
     for i in range(n-1):
@@ -126,7 +282,7 @@ def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, G
     """
     
     y1 = [y1i] ; y2 = [y2i] ; y3 = [y3i] ; y4 = [y4i]
-    n = int((xf-x0)/h) 
+    n = int((xf-x0)/(2*h)) 
     x = [x0]
     
     for i in range(n-1):
@@ -161,14 +317,16 @@ def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, G
                                # is actually a result at time 2*t.
 
 
-######### Defining some utility functions. #########
+# ----------------------------------------------------------------------------
+# Define some utility functions.
+# ----------------------------------------------------------------------------   
 
 def energy(r_1, phi_1, vr_1, vphi_1,
            r_2, phi_2, vr_2, vphi_2,
            G, mu, M):
     
     """
-    Returns the Energy calculated by the RKF and EH methods in the order: E_RKF, E_EH.
+    Returns the Energy calculated by the two numerical methods in the order: E_1, E_2.
     """
     
     E_1 = np.zeros_like(r_1)
@@ -196,6 +354,11 @@ def wrap_to_2pi(angle):
 def velocity(r_1, phi_1, vr_1, vphi_1,
              r_2, phi_2, vr_2, vphi_2):
     
+    """
+    Returns the norm of the velocity in polar coordinates based on the orbital coordinates for two numerical methods in the order:
+    v_1, v_2.
+    """
+    
     r_1 = np.array(r_1) ; phi_1 = np.array(phi_1) ; vr_1 = np.array(vr_1) ; vphi_1 = np.array(vphi_1)
     r_2 = np.array(r_2) ; phi_2 = np.array(phi_2) ; vr_2 = np.array(vr_2) ; vphi_2 = np.array(vphi_2)
     v_1 = np.zeros_like(r_1) ; v_2 = np.zeros_like(r_2)
@@ -210,10 +373,10 @@ def eccentricity(r_1, phi_1, vr_1, vphi_1,
                  max_t1, max_t2):
     
     """
-    Calculates the local minima and maxima of the orbital separation r that is calculated with the EH and RKF methods,
+    Calculates the local minima and maxima of the orbital separation r that is calculated with two numerical methods,
     as well as the values of the angles at the corresponding positions. Using these measurements, the eccentricity is also calculated for each method. 
     Returns the following numpy arrays:
-    t, t_phi_max, t_phi_min, phi_max_EH, phi_min_EH, phi_max_RKF, phi_min_RKF, e_EH, e_RKF.
+    t, t_phi_max, t_phi_min, phi_max_1, phi_min_1, phi_max_2, phi_min_2, e_1, e_2.
     """
     
     e_1 = [] ; e_2 = []
@@ -293,10 +456,10 @@ def get_x_y_coordinates(r_1, phi_1, vr_1, vphi_1,
     
     """
     Calculates the x and y coordinates of the orbital separation from the correpsonding r and phi coordinates attained from
-    the numerical solutions using the EH and RKF methods. Also calculates the orbit of each star, assuming that R_{CM}=0.
+    the numerical solutions of two different methods. Also calculates the orbit of each star, assuming that R_{CM}=0.
     
     Returns the following lists: 
-    x_RKF, y_RKF, x_EH, y_EH, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_EH, x2_EH, y1_EH, y2_EH
+    x_1, y_1, x_2, y_2, x1_1, x2_1, y1_1, y2_1, x1_2, x2_2, y1_2, y2_2
     """
 
     # Getting the x and y coordinates of the orbital separation r.
@@ -341,17 +504,37 @@ def L_MS(M):
 # Retrieve Temperature via Luminosity and Radius.
 def T_MS(L, R):
     Tsun = 5772 # in Kelvin
-    return (L**(1/4))*(R**(-1/2))*5772
+    return (L**(1/4))*(R**(-1/2))*Tsun
 
+# Calculate the rate of energy loss due to the drag forces and due to gravitational radiation.
 
+def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd):
+    
+    """
+    Calculates the rate of energy loss due to drag forces based on the orbits attained numerically (indices 1, 2),
+    as well as based on the theoretical quadrupole formula (indices 3, 4). 
+    Returns the following arrays: dEdt1, dEdt2, dEdt3, dEdt4.
+    """
+    
+    t1 = np.array(t1) ; r1 = np.array(r1) ; E1 = np.array(E1)
+    t2 = np.array(t2) ; r2 = np.array(r2) ; E2 = np.array(E2)
+    
+    dEdt1 = np.gradient(E1, t1)
+    dEdt2 = np.gradient(E2, t2)
+    dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((m(r1)*Mwd)**2) * (m(r1)+Mwd) / (r1**5)
+    dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((m(r2)*Mwd)**2) * (m(r2)+Mwd) / (r2**5)
+    
+    return dEdt1, dEdt2, dEdt3, dEdt4
 
-######### Defining some plotting functions. #########
+# ----------------------------------------------------------------------------
+# Define some plotting functions.
+# ----------------------------------------------------------------------------
 
 def plot_orbital_separation(x_1, y_1,
                             x_2, y_2):
     
     """
-    Plots the "x - y" diagram of the solutions that are attained via the EH and the RKF methods.
+    Plots the "x - y" diagram of the solutions that are attained via the DP and the RKF methods.
     """
 
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
@@ -359,7 +542,7 @@ def plot_orbital_separation(x_1, y_1,
     ax = axs[0]
     ax.plot(x_2, y_2, color = "black")
     ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
-    ax.set_title("EH method")
+    ax.set_title("DP method")
 
     ax = axs[1]
     ax.plot(x_1, y_1, color = "black")
@@ -370,7 +553,7 @@ def plot_two_bodies(x1_1, y1_1, x2_1, y2_1,
                     x1_2, y1_2, x2_2, y2_2):
     
     """
-    Plots the orbits of the two point masses m1 and m2 for both solutions that are attained via the EH and the RKF methods.
+    Plots the orbits of the two point masses m1 and m2 for both solutions that are attained via the DP and the RKF methods.
     """
 
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
@@ -379,7 +562,7 @@ def plot_two_bodies(x1_1, y1_1, x2_1, y2_1,
     ax.plot(x1_2, y1_2, color = "black")
     ax.plot(x2_2, y2_2, color = "blue")
     ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
-    ax.set_title("EH method")
+    ax.set_title("DP method")
     
     ax = axs[1]
     ax.plot(x1_1, y1_1, color = "black", label="Main Sequence Star")
@@ -394,14 +577,14 @@ def time_plots(t_e1, t_e2,
                t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1,
                t_2, r_2, phi_2, vr_2, vphi_2, E_2, e_2):
     """
-    Plots the diagrams "t - E", "t - e", t - r" of the solutions that are attained via the EH and the RKF methods.
+    Plots the diagrams "t - E", "t - e", t - r" of the solutions that are attained via the DP and the RKF methods.
     """
 
     fig, axs = plt.subplots(2, 3, figsize=(15, 8), tight_layout = True)
     #xticks = [10**(-1), 10**(0), 10**(1), 10**(2), 2*10**(2)]
     
     ax = axs[0][0]
-    ax.plot(t_2, (E_2-E_2[0])/E_2[0], color = "black", label="EH method",  linewidth=1.6)
+    ax.plot(t_2, (E_2-E_2[0])/E_2[0], color = "black", label="DP method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
     ax.legend(loc="best", frameon=False, handlelength=0)
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
@@ -435,14 +618,14 @@ def time_plots(t_e1, t_e2,
 def time_velocity_plots(t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1, v_1,
                         t_2, r_2, phi_2, vr_2, vphi_2, E_2, e_2, v_2):
     """
-    Plots the diagrams "t - vr", "t - vphi" of the solutions that are attained via the EH and the RKF methods.
+    Plots the diagrams "t - vr", "t - vphi" of the solutions that are attained via the DP and the RKF methods.
     """
 
     fig, axs = plt.subplots(2, 3, figsize=(15, 8), tight_layout = True)
     #xticks = [10**(-1), 10**(0), 10**(1), 10**(2), 2*10**(2)]
     
     ax = axs[0][0]
-    ax.plot(t_2, vr_2, color = "black", label="EH method",  linewidth=1.6)
+    ax.plot(t_2, vr_2, color = "black", label="DP method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}\quad [R_{\odot}\cdot days^{-1}]$")
     ax.legend(loc="best", frameon=False, handlelength=0)
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
@@ -486,7 +669,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #xticks = [10**(-1), 10**(0), 10**(1), 10**(2)]
 
     ax = axs[0]
-    ax.plot(t_phi_max_2, phi_max_2, color = "blue", label=r"EH method")
+    ax.plot(t_phi_max_2, phi_max_2, color = "blue", label=r"DP method")
     ax.plot(t_phi_max_1, phi_max_1, color = "red", label=r"RKF method")
     #phi0 = phi_max_1[0]
     #ax.set_ylim(phi0-lim1, phi0+lim2)
@@ -495,10 +678,79 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     ax.legend(handlelength=1.5, loc="best")
     
     ax = axs[1]
-    ax.plot(t_phi_min_2, phi_min_2, color = "blue", label=r"EH method")
+    ax.plot(t_phi_min_2, phi_min_2, color = "blue", label=r"DP method")
     ax.plot(t_phi_min_1, phi_min_1, color = "red", label=r"RKF method")
     #phi0 = phi_min_1[0]
     #ax.set_ylim(phi0-lim3, phi0+lim4)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\phi\left(r_{min}\right)\quad [rad]$")
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
+    
+def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4):
+    """
+    Plots the rate of energy loss against the orbital separation r.
+    """
+    
+    r1 = np.array(r1) ; r2 = np.array(r2)
+    
+    fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout = True)
+    
+    ax = axs[0][0]
+    ax.plot(r1, dEdt1, color="black")
+    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_yscale('symlog')
+    
+    ax = axs[1][0]
+    ax.plot(r2, dEdt2, color="black")
+    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_yscale('symlog')
+    
+    ax = axs[0][1]
+    ax.plot(r1, dEdt3, color="black")
+    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    
+    ax = axs[1][1]
+    ax.plot(r2, dEdt4, color="black")
+    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    
+def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd):
+    
+    """
+    Plots the norm of the gravitational attraction force and the GDF coefficient F.
+    """
+    
+    r1 = np.array(r1) ;  phi1 = np.array(phi1) ; vr1 = np.array(vr1) ; vphi1 = np.array(vphi1)
+    r2 = np.array(r2) ;  phi2 = np.array(phi2) ; vr2 = np.array(vr2) ; vphi2 = np.array(vphi2)
+    
+    fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout = True)
+    
+    ax = axs[0][0]
+    ax.plot(t1, G*(m(r1)+Mwd)/(r1**2), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
+    
+    ax = axs[0][1]
+    ax.plot(t1, np.abs(F(r1, phi1, vr1, vphi1)), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [M_{\odot}\cdot days^{-1}]$")
+            
+    ax = axs[1][0]
+    ax.plot(t2, G*(m(r2)+Mwd)/(r2**2), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
+    
+    ax = axs[1][1]
+    ax.plot(t2, np.abs(F(r2, phi2, vr2, vphi2)), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{RKF}\quad [M_{\odot}\cdot days^{-1}]$")
+
+def plot_F(R1, R2, F, type):
+    
+    """
+    Plots the norm of a drag force against the orbital separation r.
+    The norm of the velocity is calculated based on the conditions for circular motion: v = np.sqrt(G*M/r).
+    """
+    
+    
+    fig, ax = plt.subplots(figsize=(6, 5.6), tight_layout=True)
+    r_ = np.linspace(2 * R2, R1, 1000)
+    ax.plot(r_, F(r_), color="black")
+    ax.set_xlabel(r"$r\quad [R_{\odot}]$")
+    ax.set_ylabel(fr"$F_{{{type}}}\quad [M_{{\odot}}\cdot R_{{\odot}}\cdot days^{{-2}}]$")
+    ax.set_yscale("log")
