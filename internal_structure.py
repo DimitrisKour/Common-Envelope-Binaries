@@ -8,21 +8,16 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import scienceplots
-plt.style.use(["science", "notebook", "grid"])
 from utils import *
 from mesa_web import *
 
-rcparams = {"axes.linewidth" : 0.5,
-           "lines.linewidth" : 1.0,
-           "font.family" : "serif",
-           "font.size" : 22,
-           "legend.fontsize" : 16,
-           "agg.path.chunksize" : 10000,
-           "legend.loc" : "upper right",
-           "mathtext.fontset" : "stix",
-           "text.usetex" : True}
-mpl.rcParams.update(rcparams)
+# ----------------------------------------------------------------------------
+# Define some constants.
+# ----------------------------------------------------------------------------
+
+# Defining c in R_sun * days^{-1}.
+
+c = 3 * 1e8 * (1.43678e-9) * (1.1574e-5)**(-1)
 
 # Defining G in Rsun^3 * Msun^(-1) * days^(-2).
 
@@ -39,6 +34,10 @@ m_p = 1.67262192 * (10**(-27)) * (5e-31)
 # Defining the radius of H+ in Rsun.
 
 rHp = 10 * 10**(-12) * 1.4367816091954e-9
+
+# ----------------------------------------------------------------------------
+# Define utility functions for extracting data from the MESA codes.
+# ----------------------------------------------------------------------------
 
 def hist_data(filename, index):
     hist = read_history(filename)
@@ -114,6 +113,10 @@ def interpolations(data_from_profiles):
         return temp(r)
     
     return m, rho, T, P
+
+# ----------------------------------------------------------------------------
+# Define some plotting functions related to stellar structure.
+# ----------------------------------------------------------------------------
 
 def plot_internal_structure(m, rho, T, P, data_from_profiles, GB=False):
     mpl.rcParams.update(rcparams)
