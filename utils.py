@@ -2,6 +2,8 @@
 Contains all necessary utility functions to solve systems of 4 ODEs. 
 Also contains some other utility and plotting function related to mechanics problems.
 """
+import os
+import pickle
 import numpy as np
 import scipy.signal as signal
 import matplotlib as mpl
@@ -167,10 +169,10 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4
             if temp1 <= R2:
                 break
 
-        y1.append(temp1)
-        y2.append(temp2)
-        y3.append(temp3)
-        y4.append(temp4)
+        y1 = np.append(y1, temp1)
+        y2 = np.append(y2, temp2)
+        y3 = np.append(y3, temp3)
+        y4 = np.append(y4, temp4)
 
         x_max = x[i]
 
@@ -263,10 +265,10 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False
             if temp1 <= R2:
                 break
                 
-        y1.append(temp1)
-        y2.append(temp2) 
-        y3.append(temp3) 
-        y4.append(temp4)
+        y1 = np.append(y1, temp1)
+        y2 = np.append(y2, temp2)
+        y3 = np.append(y3, temp3)
+        y4 = np.append(y4, temp4)
         
         x_max = x[i]
     
@@ -754,3 +756,61 @@ def plot_F(R1, R2, F, type):
     ax.set_xlabel(r"$r\quad [R_{\odot}]$")
     ax.set_ylabel(fr"$F_{{{type}}}\quad [M_{{\odot}}\cdot R_{{\odot}}\cdot days^{{-2}}]$")
     ax.set_yscale("log")
+
+# ----------------------------------------------------------------------------
+# Saving and retrieving python lists.
+# ----------------------------------------------------------------------------
+def save_data_to_file(data_dict, folder_name, file_name):
+    
+    """
+    Save data dictionary to a pickle file in the specified folder.
+
+    Args:
+        data_dict (dict): Dictionary containing the data to be saved.
+        folder_name (str): Name of the folder to save the data file.
+        file_name (str): Name of the file to be saved.
+    """
+    
+    # Create a directory if it doesn't exist
+    if not os.path.exists(folder_name):
+        os.makedirs(folder_name)
+
+    # Define the file path
+    file_path = os.path.join(folder_name, file_name)
+
+    # Write the data to the file
+    with open(file_path, "wb") as f:
+        pickle.dump(data_dict, f)
+
+    print(f"Data saved to {file_path} successfully.")
+
+def load_data_from_file(folder_name, file_name):
+    """
+    Load data from a pickle file and return the lists as NumPy arrays.
+
+    Args:
+        folder_name (str): Name of the folder containing the data file.
+        file_name (str): Name of the file to be loaded.
+
+    Returns:
+        tuple: A tuple containing t, r, phi, vr, and vphi as NumPy arrays.
+    """
+    
+    # Define the file path
+    file_path = os.path.join(folder_name, file_name)
+
+    # Read the data from the file
+    with open(file_path, "rb") as f:
+        data_dict = pickle.load(f)
+
+    # Convert dictionary items to a list of tuples
+    items = list(data_dict.items())
+
+    # Retrieve the elements using indexing
+    t = np.array(items[0][1])
+    r = np.array(items[1][1])
+    phi = np.array(items[2][1])
+    vr = np.array(items[3][1])
+    vphi = np.array(items[4][1])
+
+    return t, r, phi, vr, vphi

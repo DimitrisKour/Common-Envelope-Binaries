@@ -78,6 +78,9 @@ def F_GDF(r):
 
     return result
 
+# Folder to save orbit coordinates.
+folder_name = "04b - Results"
+
 # -----------------------------------------------------------------------------------------
 # Solution 01a: Initial conditions for circular Keplerian orbit - M_{GB}=1.0.
 # -----------------------------------------------------------------------------------------
@@ -116,10 +119,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 01.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 02.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -191,10 +214,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 03.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 04.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -285,10 +328,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 05.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 06.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -360,10 +423,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 07.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 08.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -454,10 +537,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 09.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 10.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -529,10 +632,30 @@ t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+data_dict = {
+    "t_RKF": t_RKF,
+    "r_RKF": r_RKF,
+    "phi_RKF": phi_RKF,
+    "vr_RKF": vr_RKF,
+    "vphi_RKF": vphi_RKF
+}
+file_name = "04b - 11.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP,
+    "r_DP": r_DP,
+    "phi_DP": phi_DP,
+    "vr_DP": vr_DP,
+    "vphi_DP": vphi_DP
+}
+file_name = "04b - 12.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -623,10 +746,30 @@ plt.savefig("04b - 36.png", dpi=600)
 #                                                       GB=True)
 #print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+#data_dict = {
+#    "t_RKF": t_RKF,
+#    "r_RKF": r_RKF,
+#    "phi_RKF": phi_RKF,
+#    "vr_RKF": vr_RKF,
+#    "vphi_RKF": vphi_RKF
+#}
+#file_name = "04b - 13.pkl"
+#save_data_to_file(data_dict, folder_name, file_name)
+
 #t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
 #                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
 #                                                         GB=True)
 #print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+#data_dict = {
+#    "t_DP": t_DP,
+#    "r_DP": r_DP,
+#    "phi_DP": phi_DP,
+#    "vr_DP": vr_DP,
+#    "vphi_DP": vphi_DP
+#}
+#file_name = "04b - 14.pkl"
+#save_data_to_file(data_dict, folder_name, file_name)
 
 #x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 #get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
@@ -698,10 +841,30 @@ plt.savefig("04b - 36.png", dpi=600)
 #                                                       GB=True)
 #print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
+#data_dict = {
+#    "t_RKF": t_RKF,
+#    "r_RKF": r_RKF,
+#    "phi_RKF": phi_RKF,
+#    "vr_RKF": vr_RKF,
+#    "vphi_RKF": vphi_RKF
+#}
+#file_name = "04b - 15.pkl"
+#save_data_to_file(data_dict, folder_name, file_name)
+
 #t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
 #                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
 #                                                         GB=True)
 #print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+
+#data_dict = {
+#    "t_DP": t_DP,
+#    "r_DP": r_DP,
+#    "phi_DP": phi_DP,
+#    "vr_DP": vr_DP,
+#    "vphi_DP": vphi_DP
+#}
+#file_name = "04b - 16.pkl"
+#save_data_to_file(data_dict, folder_name, file_name)
 
 #x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 #get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
