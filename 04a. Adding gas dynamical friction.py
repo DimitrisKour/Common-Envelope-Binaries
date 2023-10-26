@@ -68,10 +68,10 @@ def F_plot(r, phi, vr, vphi):
     
     # Calculate values based on conditions.
     if np.any(mach_less_than_1):
-        result[mach_less_than_1] = a * np.log((1 + Mach[mach_less_than_1]) / (1 - Mach[mach_less_than_1]) * np.exp(-2 * Mach[mach_less_than_1]))
+        result[mach_less_than_1] = a[mach_less_than_1] * np.log((1 + Mach[mach_less_than_1]) / (1 - Mach[mach_less_than_1]) * np.exp(-2 * Mach[mach_less_than_1]))
 
     if np.any(~mach_less_than_1):
-        result[~mach_less_than_1] = a * np.log(Lambda[~mach_less_than_1]**2 - (Lambda[~mach_less_than_1]**2) / (Mach[~mach_less_than_1]**2))
+        result[~mach_less_than_1] = a[~mach_less_than_1] * np.log(Lambda[~mach_less_than_1]**2 - (Lambda[~mach_less_than_1]**2) / (Mach[~mach_less_than_1]**2))
     
     return result
 
@@ -91,10 +91,10 @@ def F_GDF(r):
 
     # Calculate values based on conditions.
     if np.any(mach_less_than_1):
-        result[mach_less_than_1] = a * np.log((1 + Mach[mach_less_than_1]) / (1 - Mach[mach_less_than_1]) * np.exp(-2 * Mach[mach_less_than_1]))
+        result[mach_less_than_1] = a[mach_less_than_1] * np.log((1 + Mach[mach_less_than_1]) / (1 - Mach[mach_less_than_1]) * np.exp(-2 * Mach[mach_less_than_1]))
 
     if np.any(~mach_less_than_1):
-        result[~mach_less_than_1] = a * np.log(Lambda[~mach_less_than_1]**2 - (Lambda[~mach_less_than_1]**2) / (Mach[~mach_less_than_1]**2))
+        result[~mach_less_than_1] = a[~mach_less_than_1] * np.log(Lambda[~mach_less_than_1]**2 - (Lambda[~mach_less_than_1]**2) / (Mach[~mach_less_than_1]**2))
 
     return result
 
@@ -748,7 +748,7 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04a - Force - 04.pdf", dpi=600) 
 plt.savefig("04a - Force - 04.png", dpi=600) 
 
-max_t = 1000
+max_t = 7000
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -950,7 +950,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 1000
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
