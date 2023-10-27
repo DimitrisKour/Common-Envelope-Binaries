@@ -56,7 +56,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     N = len(t) 
     f = np.fft.rfftfreq(N, d=(t[1] - t[0]))
     hpf = np.abs(np.fft.rfft(hpt))
-    hxf = np.abs(np.fft.rfft(hpt))
+    hxf = np.abs(np.fft.rfft(hxt))
     
     return hpt, hxt, f, hpf, hxf
 
