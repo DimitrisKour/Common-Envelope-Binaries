@@ -1,0 +1,104 @@
+"""
+Contains all necessary utility functions to calculate the waveforms in both time and frequency domains. 
+Also contains some plotting functions for h_{+,x}(t) and h_{+,x}(f).
+"""
+from internal_structure import *
+from utils import *
+
+def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
+    
+    # d will be given in kpc, but the orbits are calculated in R_{\odot}.
+    kpc_to_Rsun = 4.435 * 1e7
+    d *= kpc_to_Rsun
+    
+    # Turn all inputs into numpy arrays, except for m1, because an interpolated function is passed in.
+    t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
+    m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
+    
+    # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
+    m1 = m1(r)
+    mu = m1 * m2 / (m1 + m2)
+    vmu = np.gradient(mu, t)
+    amu = np.gradient(vmu, t)
+    ar = np.gradient(vr, t)
+    aphi = np.gradient(vphi, t)
+    
+    # Calculate non-zero components of \ddot{M}_{ij}.
+    ddot_M11 = ((amu * (r**2) * (np.cos(phi)**2)) + (4 * vmu * r * vr * (np.cos(phi)**2)) - (2 * vmu * (r**2) * vphi * np.sin(2*phi))
+                - (4 * mu * r * vr * vphi * np.sin(2*phi)) + (2 * mu * (vr**2) * (np.cos(phi)**2)) + (2 * mu * r * ar * (np.cos(phi)**2))
+                - (2 * mu * (r**2) * (vphi**2) * np.cos(2*phi)) - (mu * (r**2) * aphi * np.sin(2*phi))
+    )
+    
+    ddot_M12 = (((1/2) * amu * (r**2) * np.sin(2*phi)) + (2 * vmu * r * vr * np.sin(2*phi)) + (2 * vmu * (r**2) * vphi * np.cos(2*phi))
+                + (4 * mu * r * vr * vphi * np.cos(2*phi)) + (mu * (vr**2) * np.sin(2*phi)) + (mu * r * ar * np.sin(2*phi))
+                - (2 * mu * (r**2) * (vphi**2) * np.sin(2*phi)) + (mu * (r**2) * aphi * np.cos(2*phi))
+    )
+    
+    ddot_M22 = ((amu * (r**2) * (np.sin(phi)**2)) + (4 * vmu * r * vr * (np.sin(phi)**2)) + (2 * vmu * (r**2) * vphi * np.sin(2*phi))
+                + (4 * mu * r * vr * vphi * np.sin(2*phi)) + (2 * mu * (vr**2) * (np.sin(phi)**2)) + (2 * mu * r * ar * (np.sin(phi)**2))
+                + (2 * mu * (r**2) * (vphi**2) * np.cos(2*phi)) + (mu * (r**2) * aphi * np.sin(2*phi))
+    )
+    
+    # Calculate h_{+,x}(t).
+    coef = (1 / d) * (G / (c**4))
+    hpt = (coef * 
+          ddot_M11 * ((np.cos(phi_n)**2) - (np.sin(phi_n)**2) * (np.cos(theta_n)**2)) + 
+          ddot_M22 * ((np.sin(phi_n)**2) - (np.cos(phi_n)**2) * (np.cos(theta_n)**2)) - 
+          ddot_M12 * np.sin(2*phi_n) * (1 + (np.cos(theta_n)**2))
+          )
+    
+    hxt = (coef * 
+          (ddot_M11 - ddot_M22) * np.sin(2*phi_n) * np.cos(theta_n) + 
+          2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
+          )
+    
+    # Calculate f, h_{+,x}(f) by applying an FFT.
+    N = len(t) 
+    f = np.fft.fftfreq(N, d=(t[1] - t[0]))
+    hpf = np.abs(np.fft.fft(hpt))
+    hxf = np.abs(np.fft.fft(hpt))
+    
+    return hpt, hxt, f, hpf, hxf
+
+def plot_ht(t, hpt, hxt, method):
+    """
+    Plots the waveforms h_{+,x}(t) against time.
+    """
+    fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(t, hpt, color="black", label=method+"method")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$|h_{+}(t)|$")
+    ax.set_xscale("log")
+    ax.legend(loc="upper left", frameon=False)
+    ax.grid(False)
+    
+    ax = axs[1]
+    ax.plot(t, hxt, color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$|h_{\times}(t)|$")
+    ax.set_xscale("log")
+    ax.grid(False)
+    
+def plot_hf(f, hpf, hxf, method):
+    """
+    Plots the waveforms h_{+,x}(f) against frequency.
+    """
+    # f in kHz.
+    days_rev_to_MHz = 1 / (24 * 60 * 60)
+    f *= f
+    
+    # Plot.
+    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(f, hpf, color="black", label=method+"method")
+    ax.set_xlabel(r"$f\quad [MHz]$") ; ax.set_ylabel(r"$|h_{+}(f)|$")
+    ax.set_xscale("log")
+    ax.legend(loc="upper left", frameon=False)
+    ax.grid(False)
+    
+    ax = axs[1]
+    ax.plot(f, hxf, color="black")
+    ax.set_xlabel(r"$f\quad [MHz]$") ; ax.set_ylabel(r"$|h_{\times}(f)|$")
+    ax.set_xscale("log")
+    ax.grid(False)

@@ -340,7 +340,7 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04a - Force - 02.pdf", dpi=600) 
 plt.savefig("04a - Force - 02.png", dpi=600) 
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -433,7 +433,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -544,7 +544,7 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04a - Force - 03.pdf", dpi=600) 
 plt.savefig("04a - Force - 03.png", dpi=600) 
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -637,7 +637,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -748,7 +748,7 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04a - Force - 04.pdf", dpi=600) 
 plt.savefig("04a - Force - 04.png", dpi=600) 
 
-max_t = 7000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -851,7 +851,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3)))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -950,7 +950,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
@@ -1055,7 +1055,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
+max_t = 100
 t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 4*R2,
