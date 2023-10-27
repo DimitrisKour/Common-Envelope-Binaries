@@ -54,9 +54,9 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     
     # Calculate f, h_{+,x}(f) by applying an FFT.
     N = len(t) 
-    f = np.fft.fftfreq(N, d=(t[1] - t[0]))
-    hpf = np.abs(np.fft.fft(hpt))
-    hxf = np.abs(np.fft.fft(hpt))
+    f = np.fft.rfftfreq(N, d=(t[1] - t[0]))
+    hpf = np.abs(np.fft.rfft(hpt))
+    hxf = np.abs(np.fft.rfft(hpt))
     
     return hpt, hxt, f, hpf, hxf
 
@@ -70,7 +70,7 @@ def plot_ht(t, hpt, hxt, method):
     ax.plot(t, hpt, color="black", label=method+"method")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$|h_{+}(t)|$")
     ax.set_xscale("log")
-    ax.legend(loc="upper left", frameon=False)
+    ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
@@ -83,22 +83,22 @@ def plot_hf(f, hpf, hxf, method):
     """
     Plots the waveforms h_{+,x}(f) against frequency.
     """
-    # f in kHz.
-    days_rev_to_MHz = 1 / (24 * 60 * 60)
-    f *= f
+    # f in mHz.
+    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+    f *= days_rev_to_mHz
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
     ax.plot(f, hpf, color="black", label=method+"method")
-    ax.set_xlabel(r"$f\quad [MHz]$") ; ax.set_ylabel(r"$|h_{+}(f)|$")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
     ax.set_xscale("log")
-    ax.legend(loc="upper left", frameon=False)
+    ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
     ax.plot(f, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [MHz]$") ; ax.set_ylabel(r"$|h_{\times}(f)|$")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log")
     ax.grid(False)
