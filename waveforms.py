@@ -67,7 +67,7 @@ def plot_ht(t, hpt, hxt, method):
     fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t, hpt, color="black", label=method+"method")
+    ax.plot(t, hpt, color="black", label=method+" method")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
@@ -83,22 +83,22 @@ def plot_hf(f, hpf, hxf, method):
     """
     Plots the waveforms h_{+,x}(f) against frequency.
     """
-    # f in Hz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
-    f *= days_rev_to_Hz
+    # f in mHz.
+    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+    f *= days_rev_to_mHz
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f, hpf, color="black", label=method+"method")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.plot(f, hpf, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
     ax.plot(f, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log")
     ax.grid(False)

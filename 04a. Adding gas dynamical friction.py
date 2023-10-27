@@ -654,7 +654,7 @@ data_dict = {
 file_name = "04a - 11.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Euler_Heun_system_4(R1, 4*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -1072,7 +1072,7 @@ data_dict = {
 file_name = "04a - 19.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Euler_Heun_system_4(R1, 4*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 4*R2,
                                                          f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
