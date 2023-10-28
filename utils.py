@@ -96,7 +96,7 @@ rHp = 10 * 10**(-12) * 1.4367816091954e-9
 # Define some solvers.
 # ----------------------------------------------------------------------------
 
-def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False):
+def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity, GB=False):
     
     """
     Performs the Dormand - Prince method for a system of 4 ODEs.
@@ -104,9 +104,14 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4
     """
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
-    n = int((xf - x0) / h) ; x = np.linspace(x0, xf, n)
+    x = np.array([x0])
 
-    for i in range(n - 1):
+    while x[-1] < xf:
+        if x[-1] > sensitivity:
+            h = h1
+        else:
+            h = h2
+            
         k1 = h * f1(x[i], y1[i], y2[i], y3[i], y4[i])
         l1 = h * f2(x[i], y1[i], y2[i], y3[i], y4[i])
         m1 = h * f3(x[i], y1[i], y2[i], y3[i], y4[i])
@@ -168,19 +173,17 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4
         else:
             if temp1 <= R2:
                 break
-
+        
+        x = np.append(x, x[-1] + h)
         y1 = np.append(y1, temp1)
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
-
-        x_max = x[i]
-
-    x = np.linspace(x0, x_max, len(y1))
+        
 
     return x, y1, y2, y3, y4
 
-def RKF_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False):
+def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity, GB=False):
     
     """
     Performs the Runge - Kutta - Fehlberg method for a system of 4 ODEs.
@@ -188,9 +191,14 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False
     """
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
-    n = int((xf-x0)/h) ; x = np.linspace(x0, xf, n)
+    x = np.array([x0])
     
-    for i in range(n-1):
+    while x[-1] < xf:
+        if x[-1] > sensitivity:
+            h = h1
+        else:
+            h = h2
+            
         k1 = h*f1(x[i], y1[i], y2[i], y3[i], y4[i])
         l1 = h*f2(x[i], y1[i], y2[i], y3[i], y4[i])
         m1 = h*f3(x[i], y1[i], y2[i], y3[i], y4[i])
@@ -264,15 +272,12 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False
         else:
             if temp1 <= R2:
                 break
-                
+            
+        x = np.append(x, x[-1] + h)
         y1 = np.append(y1, temp1)
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
-        
-        x_max = x[i]
-    
-    x = np.linspace(x0, x_max, len(y1))
         
     return x, y1, y2, y3, y4
 

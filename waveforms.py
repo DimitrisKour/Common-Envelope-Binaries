@@ -52,6 +52,13 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
           2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
           )
     
+    # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT.
+    hpt = PchipInterpolator(t, hpt)
+    hxt = PchipInterpolator(t, hxt)
+    t = np.linspace(t[0], t[-1], 10000)
+    hpt = hpt(t)
+    hxt = hxt(t)
+    
     # Calculate f, h_{+,x}(f) by applying an FFT.
     N = len(t) 
     f = np.fft.rfftfreq(N, d=(t[1] - t[0]))

@@ -132,8 +132,7 @@ def plot_internal_structure(m, rho, T, P, data_from_profiles, GB=False):
     ax = axs[1]
     ax.plot(r, rho(r), color = "black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\varrho\quad [M_{\odot}\cdot R_{\odot}^{-3}]$")
-    if GB == True:
-        ax.set_yscale("log")
+    ax.set_yscale("log")
 
     ax = axs[2]
     ax.plot(r, T(r), color = "black")
