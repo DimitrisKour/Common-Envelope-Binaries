@@ -720,7 +720,7 @@ def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4):
     ax.plot(r2, dEdt4, color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     
-def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd):
+def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, MMS, RMS):
     
     """
     Plots the norm of the gravitational attraction force and the GDF coefficient F.
@@ -732,7 +732,7 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd):
     fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout = True)
     
     ax = axs[0][0]
-    ax.plot(t1, G*(m(r1)+Mwd)/(r1**2), color="black")
+    ax.plot(t1, np.where(r1 < RMS, G*((m(r1) + Mwd)/(r1**2)), G*(MMS + Mwd)/(r1**2)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
     
     ax = axs[0][1]
@@ -740,7 +740,7 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd):
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [M_{\odot}\cdot days^{-1}]$")
             
     ax = axs[1][0]
-    ax.plot(t2, G*(m(r2)+Mwd)/(r2**2), color="black")
+    ax.plot(t2, np.where(r2 < RMS, G*((m(r2) + Mwd)/(r2**2)), G*(MMS + Mwd)/(r2**2)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
     
     ax = axs[1][1]

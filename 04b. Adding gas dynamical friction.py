@@ -54,6 +54,40 @@ gamma = 5/3
 def cs(r):
     return np.sqrt(gamma*k_B*T(r)/m_p)
 
+# A readjusted definition of F that takes in and returns arrays. This will be needed for plotting later on.
+def F_plot(r, phi, vr, vphi):
+    r_less_than_R1 = r < R1
+
+    if np.any(r_less_than_R1):
+        r_masked = r[r_less_than_R1]
+        v = np.sqrt((vr**2) + (r**2)*(vphi**2))
+        v_masked = v[r_less_than_R1]
+        cs_masked = cs(r_masked)
+        Mach = v_masked / cs_masked
+        Mach_less_than_1 = Mach < 1
+
+        bmin = np.maximum(G * (m(r_masked) + m2) / (v_masked**2), he_core_radius + R2)
+        bmax = 2 * r_masked
+
+        a = 2 * np.pi * (G**2) * m2 * rho(r_masked) / (v_masked**2)
+
+        # Calculate values based on conditions.
+        if np.any(Mach_less_than_1):
+            result_for_mach_less_than_1 = np.where(Mach < 1, a * np.log((1 + Mach) / (1 - Mach) * np.exp(-2 * Mach)), 0)
+        else:
+            result_for_mach_less_than_1 = 0
+        if np.any(~Mach_less_than_1):
+            result_for_mach_greater_than_1 = np.where(~Mach_less_than_1, a * np.log((bmax**2) - (bmin**2) / (Mach**2)), 0)
+        else:
+            result_for_mach_greater_than_1 = 0
+
+        result = np.zeros_like(r)
+        result[r_less_than_R1] = result_for_mach_less_than_1 + result_for_mach_greater_than_1
+
+        return result
+    else:
+        return np.zeros_like(r)
+
 # Norm of F_GDF based on circular motion conditions, for qualitative purposes.
 def F_GDF(r):
     v = np.sqrt(G * (m(r) + m2) / r)
@@ -114,7 +148,7 @@ plt.savefig("04b - Force - 01.pdf", dpi=600)
 plt.savefig("04b - Force - 01.png", dpi=600) 
 plt.close()
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
@@ -215,7 +249,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
@@ -338,7 +372,7 @@ plt.savefig("04b - Force - 02.pdf", dpi=600)
 plt.savefig("04b - Force - 02.png", dpi=600) 
 plt.close()
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
@@ -439,7 +473,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
@@ -562,7 +596,7 @@ plt.savefig("04b - Force - 03.pdf", dpi=600)
 plt.savefig("04b - Force - 03.png", dpi=600)
 plt.close() 
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
@@ -663,7 +697,7 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 2
+max_t = 10000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
