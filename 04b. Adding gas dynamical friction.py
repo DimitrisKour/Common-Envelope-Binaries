@@ -96,7 +96,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structur
 
 plot_GDF(m=m, T=T, radius=R1)
 
-m2 = 0.5 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
@@ -111,11 +111,11 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04b - Force - 01.pdf", dpi=600) 
 plt.savefig("04b - Force - 01.png", dpi=600) 
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -130,7 +130,7 @@ file_name = "04b - 01.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -206,11 +206,11 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -225,7 +225,7 @@ file_name = "04b - 03.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -305,7 +305,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structur
 
 plot_GDF(m=m, T=T, radius=R1)
 
-m2 = 0.5 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
@@ -320,11 +320,11 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04b - Force - 02.pdf", dpi=600) 
 plt.savefig("04b - Force - 02.png", dpi=600) 
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -339,7 +339,7 @@ file_name = "04b - 05.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -415,11 +415,11 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -434,7 +434,7 @@ file_name = "04b - 07.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -514,7 +514,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structur
 
 plot_GDF(m=m, T=T, radius=R1)
 
-m2 = 0.5 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
@@ -529,11 +529,11 @@ plot_F(R1, R2, F_GDF, type="GDF")
 plt.savefig("04b - Force - 03.pdf", dpi=600) 
 plt.savefig("04b - Force - 03.png", dpi=600) 
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -548,7 +548,7 @@ file_name = "04b - 09.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -624,11 +624,11 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+max_t = 2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -643,7 +643,7 @@ file_name = "04b - 11.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -723,7 +723,7 @@ plt.savefig("04b - 36.png", dpi=600)
 
 #plot_GDF(m=m, T=T, radius=R1)
 
-#m2 = 0.5 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+#m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 #
 #R2 = R_WD(m2)
 #
@@ -739,10 +739,10 @@ plt.savefig("04b - 36.png", dpi=600)
 #plt.savefig("04b - 37.png", dpi=600) 
 
 #max_t = 10000
-#t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 75
 
 #t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-#                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+#                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
 #                                                       GB=True)
 #print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -757,7 +757,7 @@ plt.savefig("04b - 36.png", dpi=600)
 #save_data_to_file(data_dict, folder_name, file_name)
 
 #t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-#                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+#                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
 #                                                         GB=True)
 #print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -834,10 +834,10 @@ plt.savefig("04b - 36.png", dpi=600)
 #print(f"Gravitational Timescale: {Timescale:.5f} days")
 
 #max_t = 10000
-#t0 = 0 ; tf = max_t*Timescale ; h = 1e-4
+#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 75
 
-#t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 4*R2,
-#                                                       f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+#t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 5*R2,
+#                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
 #                                                       GB=True)
 #print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -851,8 +851,8 @@ plt.savefig("04b - 36.png", dpi=600)
 #file_name = "04b - 15.pkl"
 #save_data_to_file(data_dict, folder_name, file_name)
 
-#t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 4*R2,
-#                                                         f1, f2, f3, f4, h, t0, tf, r0, phi0, vr0, vphi0,
+#t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 5*R2,
+#                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
 #                                                         GB=True)
 #print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 

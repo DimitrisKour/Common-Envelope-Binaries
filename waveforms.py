@@ -65,7 +65,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     hpf = np.abs(np.fft.rfft(hpt))
     hxf = np.abs(np.fft.rfft(hxt))
     
-    return hpt, hxt, f, hpf, hxf
+    return t, hpt, hxt, f, hpf, hxf
 
 def plot_ht(t, hpt, hxt, method):
     """
