@@ -515,7 +515,7 @@ def T_MS(L, R):
 
 # Calculate the rate of energy loss due to the drag forces and due to gravitational radiation.
 
-def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd):
+def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
     
     """
     Calculates the rate of energy loss due to drag forces based on the orbits attained numerically (indices 1, 2),
@@ -528,8 +528,8 @@ def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd):
     
     dEdt1 = np.gradient(E1, t1)
     dEdt2 = np.gradient(E2, t2)
-    dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((m(r1)*Mwd)**2) * (m(r1)+Mwd) / (r1**5)
-    dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((m(r2)*Mwd)**2) * (m(r2)+Mwd) / (r2**5)
+    dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r1 < RMS, m(r1), MMS) * Mwd) ** 2) * (np.where(r1 < RMS, m(r1), MMS) + Mwd) / (r1 ** 5)
+    dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r2 < RMS, m(r2), MMS) * Mwd) ** 2) * (np.where(r2 < RMS, m(r2), MMS) + Mwd) / (r2 ** 5)
     
     return dEdt1, dEdt2, dEdt3, dEdt4
 
