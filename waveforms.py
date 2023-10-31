@@ -1,6 +1,6 @@
 """
 Contains all necessary utility functions to calculate the waveforms in both time and frequency domains. 
-Also contains some plotting functions for h_{+,x}(t) and h_{+,x}(f).
+Also contains some plotting functions for h_{+,x}(t) and \tilde{h}_{+,x}(f).
 """
 from internal_structure import *
 from utils import *
@@ -92,20 +92,42 @@ def plot_hf(f, hpf, hxf, method):
     """
     # f in mHz.
     days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
-    f *= days_rev_to_mHz
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f, hpf, color="black", label=method+" method")
+    ax.plot(f*days_rev_to_mHz, hpf, color="black", label=method+" method")
     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f, hxf, color="black")
+    ax.plot(f*days_rev_to_mHz, hxf, color="black")
     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log")
+    ax.grid(False)
+    
+def plot_hf_loglog(f, hpf, hxf, method):
+    """
+    Plots the waveforms h_{+,x}(f) against frequency.
+    """
+    # f in mHz.
+    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+    
+    # Plot.
+    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(f*days_rev_to_mHz, hpf, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.set_xscale("log") ; ax.set_yscale("log")
+    ax.legend(loc="upper left", frameon=False, handlelength=0)
+    ax.grid(False)
+    
+    ax = axs[1]
+    ax.plot(f*days_rev_to_mHz, hxf, color="black")
+    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)

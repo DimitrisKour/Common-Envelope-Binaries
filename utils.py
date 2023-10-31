@@ -105,12 +105,15 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
+    v = np.sqrt((y3i**2) + (y1i**2)*(y4i**2))
 
     while x[-1] < xf:
         if x[-1] > sensitivity:
             h = h1
         else:
             h = h2
+        if v > 125:
+            h = 1e-5
             
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h * f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -179,6 +182,7 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
+        v = np.sqrt((y3[-1]**2) + (y1[-1]**2)*(y4[-1]**2))
         
 
     return x, y1, y2, y3, y4
@@ -192,12 +196,15 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
+    v = np.sqrt((y3i**2) + (y1i**2)*(y4i**2))
     
     while x[-1] < xf:
         if x[-1] > sensitivity:
             h = h1
         else:
             h = h2
+        if v > 125:
+            h = 1e-5
             
         k1 = h*f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h*f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -278,6 +285,7 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
+        v = np.sqrt((y3[-1]**2) + (y1[-1]**2)*(y4[-1]**2))
         
     return x, y1, y2, y3, y4
 

@@ -148,8 +148,8 @@ plt.savefig("04b - Force - 01.pdf", dpi=600)
 plt.savefig("04b - Force - 01.png", dpi=600) 
 plt.close()
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -249,8 +249,8 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 6
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 6
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -372,8 +372,8 @@ plt.savefig("04b - Force - 02.pdf", dpi=600)
 plt.savefig("04b - Force - 02.png", dpi=600) 
 plt.close()
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -473,8 +473,8 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 9.8
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 9.8
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -596,8 +596,8 @@ plt.savefig("04b - Force - 03.pdf", dpi=600)
 plt.savefig("04b - Force - 03.png", dpi=600)
 plt.close() 
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -697,8 +697,8 @@ vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 38
+max_t = 1000000
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 38
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -820,8 +820,8 @@ plt.close()
 #plt.savefig("04b - 37.png", dpi=600) 
 #plt.close()
 
-#max_t = 10000
-#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 75
+#max_t = 1000000
+#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 75
 
 #t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
 #                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
@@ -921,8 +921,8 @@ plt.close()
 #Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 #print(f"Gravitational Timescale: {Timescale:.5f} days")
 
-#max_t = 10000
-#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity = 75
+#max_t = 1000000
+#t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity = 75
 
 #t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
 #                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity,
