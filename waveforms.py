@@ -15,6 +15,12 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
     m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
     
+    # # Interpolate orbits, so as to get a more uniform representation of the orbital evolution (which was calculated adaptively).
+    # r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
+    # t = np.linspace(t[0], t[-1], 10*len(t))
+    # r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
+    
+    
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
     m1 = m1(r)
     mu = m1 * m2 / (m1 + m2)
@@ -52,10 +58,10 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
           2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
           )
     
-    # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT.
+    # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
     hpt = PchipInterpolator(t, hpt)
     hxt = PchipInterpolator(t, hxt)
-    t = np.linspace(t[0], t[-1], 10000)
+    t = np.linspace(t[0], t[-1], len(t))
     hpt = hpt(t)
     hxt = hxt(t)
     
@@ -71,17 +77,24 @@ def plot_ht(t, hpt, hxt, method):
     """
     Plots the waveforms h_{+,x}(t) against time.
     """
+    # Interpolations for continuous plotting.
+    t_int = np.linspace(t[0], t[-1], len(t))
+    hpt_int = PchipInterpolator(t, hpt)
+    hxt_int = PchipInterpolator(t, hxt)
+    
     fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t, hpt, color="black", label=method+" method")
+    ax.plot(t_int, hpt_int(t_int), color="black", label=method+" method")
+    #ax.scatter(t, hpt, s=0.5, color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(t, hxt, color="black")
+    ax.plot(t_int, hxt_int(t_int), color="black", label=method+" method")
+    #ax.scatter(t, hxt, s=0.5, color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
     ax.set_xscale("log")
     ax.grid(False)

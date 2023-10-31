@@ -96,7 +96,51 @@ rHp = 10 * 10**(-12) * 1.4367816091954e-9
 # Define some solvers.
 # ----------------------------------------------------------------------------
 
-def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity, GB=False):
+# Deprecated - Hard coding leads to faster results.
+# def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
+    
+#     a = np.array([0, 1/5, 3/10, 4/5, 8/9, 1, 1], dtype=np.float64)
+#     c = np.array([35/384, 0, 500/1113, 125/192, -2187/6784, 11/84, 0], dtype=np.float64)
+#     b = np.array([[0, 0, 0, 0, 0, 0, 0],
+#                   [1/5, 0, 0, 0, 0, 0, 0],
+#                   [3/40, 9/40, 0, 0, 0, 0, 0],
+#                   [44/45, -56/15, 32/9, 0, 0, 0, 0],
+#                   [19372/6561, -25360/2187, 64448/6561, -212/729, 0, 0, 0],
+#                   [9017/3168, -355/33, 46732/5247, 49/176, -5103/18656, 0, 0],
+#                   [35/384, 0, 500/1113, 125/192, -2187/6784, 11/84, 0]], dtype=np.float64)
+
+#     x = np.array([x0], dtype=np.float64)
+#     y = np.array([[y1i, y2i, y3i, y4i]], dtype=np.float64)
+
+#     for i in range(1, int((xf - x0) / h1) + 1):
+#         h = h1 if y[-1, 0] > sensitivity1 else h2 if sensitivity2 <= y[-1, 0] < sensitivity1 else 1e-5
+
+#         k = np.zeros((7, 4), dtype=np.float64)
+#         t = x[-1]
+#         k[0] = h * np.array([f1(t, *y[-1]), f2(t, *y[-1]), f3(t, *y[-1]), f4(t, *y[-1])], dtype=np.float64)
+
+#         for j in range(1, 7):
+#             t = x[-1] + a[j] * h
+#             inner_sum = np.zeros(4, dtype=np.float64)
+#             for m in range(j):
+#                 inner_sum += b[j, m] * k[m]
+#             k[j] = h * np.array([f1(t, *(y[-1] + inner_sum)),
+#                                  f2(t, *(y[-1] + inner_sum)),
+#                                  f3(t, *(y[-1] + inner_sum)),
+#                                  f4(t, *(y[-1] + inner_sum))], dtype=np.float64)
+
+#         y_next = y[-1] + np.dot(c, k)
+#         if GB and y_next[0] <= (R1 + R2):
+#             break
+#         elif not GB and y_next[0] <= R2:
+#             break
+
+#         x = np.append(x, x[-1] + h)
+#         y = np.append(y, [y_next], axis=0)
+
+#     return x, y[:, 0], y[:, 1], y[:, 2], y[:, 3]
+
+def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
     
     """
     Performs the Dormand - Prince method for a system of 4 ODEs.
@@ -105,15 +149,9 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
-    v = np.sqrt((y3i**2) + (y1i**2)*(y4i**2))
 
     while x[-1] < xf:
-        if x[-1] > sensitivity:
-            h = h1
-        else:
-            h = h2
-        if v > 125:
-            h = 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
             
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h * f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -182,12 +220,10 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
-        v = np.sqrt((y3[-1]**2) + (y1[-1]**2)*(y4[-1]**2))
-        
 
     return x, y1, y2, y3, y4
 
-def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity, GB=False):
+def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
     
     """
     Performs the Runge - Kutta - Fehlberg method for a system of 4 ODEs.
@@ -196,15 +232,9 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
-    v = np.sqrt((y3i**2) + (y1i**2)*(y4i**2))
     
     while x[-1] < xf:
-        if x[-1] > sensitivity:
-            h = h1
-        else:
-            h = h2
-        if v > 125:
-            h = 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
             
         k1 = h*f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h*f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -285,7 +315,6 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
-        v = np.sqrt((y3[-1]**2) + (y1[-1]**2)*(y4[-1]**2))
         
     return x, y1, y2, y3, y4
 
@@ -328,8 +357,8 @@ def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, G
     x_max = x[-1]
     x = np.linspace(x0, x_max, len(y1))
     
-    return x, y1, y2, y3, y4 # The Euler - Heun method is a correction method and, thus, skips a time-step with every calculation. This means that every result at time t 
-                               # is actually a result at time 2*t.
+    return x, y1, y2, y3, y4 # The Euler - Heun method is a correction method and, thus, skips a time-step with every calculation.
+                             # This means that every resulting new step actually corresponds to: t[-1] + 2*h.
 
 
 # ----------------------------------------------------------------------------
