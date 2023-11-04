@@ -4,10 +4,6 @@ Eventually plots the mass, density and temperature profiles of the evolved star,
 Returns the following:
 star_age, star_mass, radius, he_core_mass, he_core_radius, m, rho, T
 """
-import numpy as np
-from scipy.interpolate import PchipInterpolator
-import matplotlib as mpl
-import matplotlib.pyplot as plt
 from utils import *
 from mesa_web import *
 
