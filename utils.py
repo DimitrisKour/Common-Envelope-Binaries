@@ -9,6 +9,7 @@ import scipy.signal as signal
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.scale import SymmetricalLogScale
+from scipy.interpolate import PchipInterpolator
 
 rcparams = {
            "savefig.bbox" : "tight",
@@ -96,7 +97,7 @@ rHp = 10 * 10**(-12) * 1.4367816091954e-9
 # Define some solvers.
 # ----------------------------------------------------------------------------
 
-# Deprecated - Hard coding leads to faster results.
+# (Deprecated - Hard coding leads to faster results.)
 # def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
     
 #     a = np.array([0, 1/5, 3/10, 4/5, 8/9, 1, 1], dtype=np.float64)
@@ -367,7 +368,7 @@ def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, G
 
 def energy(r_1, phi_1, vr_1, vphi_1,
            r_2, phi_2, vr_2, vphi_2,
-           G, mu, M):
+           G, m1, m2):
     
     """
     Returns the Energy calculated by the two numerical methods in the order: E_1, E_2.
@@ -377,9 +378,11 @@ def energy(r_1, phi_1, vr_1, vphi_1,
     E_2 = np.zeros_like(r_2)
 
     for i in range(len(r_1)):
+        M = m1 + m2 ; mu = (m1*m2) / M
         E_1[i] = (mu/2)*(vr_1[i]**2 + (r_1[i]**2)*(vphi_1[i]**2)) - G*M*mu/r_1[i]
 
     for i in range(len(r_2)):
+        M = m1 + m2 ; mu = (m1*m2) / M
         E_2[i] = (mu/2)*(vr_2[i]**2 + (r_2[i]**2)*(vphi_2[i]**2)) - G*M*mu/r_2[i]
     
     return E_1, E_2
@@ -412,19 +415,22 @@ def velocity(r_1, phi_1, vr_1, vphi_1,
     
     return v_1, v_2
 
-def eccentricity(r_1, phi_1, vr_1, vphi_1,
-                 r_2, phi_2, vr_2, vphi_2,
+def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
+                 t_2, r_2, phi_2, vr_2, vphi_2,
                  max_t1, max_t2):
     
     """
     Calculates the local minima and maxima of the orbital separation r that is calculated with two numerical methods,
     as well as the values of the angles at the corresponding positions. Using these measurements, the eccentricity is also calculated for each method. 
     Returns the following numpy arrays:
-    t, t_phi_max, t_phi_min, phi_max_1, phi_min_1, phi_max_2, phi_min_2, e_1, e_2.
+    t, t_phi_max, t_phi_min, phi_max_1, phi_min_1, phi_max_2, phi_min_2, e_1, e_2,
+    trp_1, te_1, rp_1, e_dot_1, rp_dot_1, mean_e_1, mean_rp_1, trp_2, te_2, rp_2, e_dot_2, rp_dot_2, mean_e_2, mean_rp_2
     """
     
     e_1 = [] ; e_2 = []
     
+    t_2 = np.array(t_2)
+    t_1 = np.array(t_1)
     r_2 = np.array(r_2)
     r_1 = np.array(r_1)
     phi_2 = np.array(phi_2)
@@ -466,22 +472,29 @@ def eccentricity(r_1, phi_1, vr_1, vphi_1,
     else:
         phi_min_1 = wrap_to_2pi(phi_min_1)
      
-    
+    te_1 = np.array([])
     if len(r_min_1) == 0 or len(r_max_1) == 0:
         e_1 = [0]
+        te_1 = [0]
     elif len(r_min_1) <= len(r_max_1):
+        te_1 = t_1[min_indices_1]
         for i in range(len(r_min_1)):   
             e_1.append((r_max_1[i] - r_min_1[i]) / (r_max_1[i] + r_min_1[i]))
     else:
+        te_1 = t_1[max_indices_1]
         for i in range(len(r_max_1)):   
             e_1.append((r_max_1[i] - r_min_1[i]) / (r_max_1[i] + r_min_1[i]))
-            
+
+    te_2 = np.array([])
     if len(r_min_2) == 0 or len(r_max_2) == 0:
         e_2 = [0]
+        te_2 = [0]
     elif len(r_min_2) <= len(r_max_2):
+        te_2 = t_2[min_indices_2]
         for i in range(len(r_min_2)):   
             e_2.append((r_max_2[i] - r_min_2[i]) / (r_max_2[i] + r_min_2[i]))
     else:
+        te_2 = t_2[max_indices_2]
         for i in range(len(r_max_2)):   
             e_2.append((r_max_2[i] - r_min_2[i]) / (r_max_2[i] + r_min_2[i]))
     
@@ -492,11 +505,49 @@ def eccentricity(r_1, phi_1, vr_1, vphi_1,
     t_phi_max_2 = np.linspace(0, max_t2, len(phi_max_2))
     t_phi_min_2 = np.linspace(0, max_t2, len(phi_min_2))
     
-    return t_e1, t_e2, t_phi_max_1, t_phi_min_1, t_phi_max_2, t_phi_min_2, phi_max_2, phi_min_2, phi_max_1, phi_min_1, e_2, e_1
+    # Compute dot{r}_{p} and \dot{e}.
+    # Method 1.
+    if len(t_1) > 0 and len(min_indices_1) > 0:
+        trp_1 = t_1[min_indices_1]
+        rp_1 = r_1[min_indices_1]
+        if len(e_1) > 0:
+            e_dot_1 = np.gradient(e_1, te_1)
+            rp_dot_1 = np.gradient(rp_1, trp_1)
+        else:
+            e_dot_1 = np.array([0])
+            rp_dot_1 = np.array([0])
+    else:
+        trp_1 = np.array([0])
+        rp_1 = np.array([0])
+        e_dot_1 = np.array([0])
+        rp_dot_1 = np.array([0])
+    mean_rp_1 = np.mean(rp_1)
+    mean_e_1 = np.mean(e_1)
+
+    # Method 2.
+    if len(t_2) > 0 and len(min_indices_2) > 0:
+        trp_2 = t_2[min_indices_2]
+        rp_2 = r_2[min_indices_2]
+        if len(e_2) > 0:
+            e_dot_2 = np.gradient(e_2, te_2)
+            rp_dot_2 = np.gradient(rp_2, trp_2)
+        else:
+            e_dot_2 = np.array([0])
+            rp_dot_2 = np.array([0])
+    else:
+        trp_2 = np.array([0])
+        rp_2 = np.array([0])
+        e_dot_2 = np.array([0])
+        rp_dot_2 = np.array([0])
+    mean_rp_2 = np.mean(rp_dot_2)
+    mean_e_2 = np.mean(e_dot_2)
+    
+    return t_e1, t_e2, t_phi_max_1, t_phi_min_1, t_phi_max_2, t_phi_min_2, phi_max_2, phi_min_2, phi_max_1, phi_min_1, e_2, e_1, \
+           trp_1, te_1, rp_1, e_dot_1, rp_dot_1, mean_e_1, mean_rp_1, trp_2, te_2, rp_2, e_dot_2, rp_dot_2, mean_e_2, mean_rp_2
 
 def get_x_y_coordinates(r_1, phi_1, vr_1, vphi_1,
-                          r_2, phi_2, vr_2, vphi_2,
-                          m1, m2, M):
+                        r_2, phi_2, vr_2, vphi_2,
+                        m1, m2):
     
     """
     Calculates the x and y coordinates of the orbital separation from the correpsonding r and phi coordinates attained from
@@ -523,10 +574,10 @@ def get_x_y_coordinates(r_1, phi_1, vr_1, vphi_1,
     x1_2 = np.zeros_like(x_2) ; y1_2 = np.zeros_like(y_2)
     x2_2 = np.zeros_like(x_2) ; y2_2 = np.zeros_like(y_2)
 
-    x1_1[:] = - (m2/M)*x_1[:] ; y1_1[:] = -(m2/M)*y_1[:] 
-    x2_1[:] = + (m1/M)*x_1[:] ; y2_1[:] = + (m1/M)*y_1[:]
-    x1_2[:] = - (m2/M)*x_2[:] ; y1_2[:] = -(m2/M)*y_2[:]
-    x2_2[:] = + (m1/M)*x_2[:] ; y2_2[:] = + (m1/M)*y_2[:]
+    x1_1[:] = - (m2/(m1 + m2))*x_1[:] ; y1_1[:] = -(m2/(m1 + m2))*y_1[:] 
+    x2_1[:] = + (m1/(m1 + m2))*x_1[:] ; y2_1[:] = + (m1/(m1 + m2))*y_1[:]
+    x1_2[:] = - (m2/(m1 + m2))*x_2[:] ; y1_2[:] = -(m2/(m1 + m2))*y_2[:]
+    x2_2[:] = + (m1/(m1 + m2))*x_2[:] ; y2_2[:] = + (m1/(m1 + m2))*y_2[:]
     
     return x_1, y_1, x_2, y_2, x1_1, x2_1, y1_1, y2_1, x1_2, x2_2, y1_2, y2_2
 
@@ -563,8 +614,11 @@ def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
     t1 = np.array(t1) ; r1 = np.array(r1) ; E1 = np.array(E1)
     t2 = np.array(t2) ; r2 = np.array(r2) ; E2 = np.array(E2)
     
-    dEdt1 = np.gradient(E1, t1)
-    dEdt2 = np.gradient(E2, t2)
+    E1 = PchipInterpolator(t1, E1)
+    E2 = PchipInterpolator(t2, E2)
+    
+    dEdt1 = E1.derivative()(t1)
+    dEdt2 = E2.derivative()(t2)
     dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r1 < RMS, m(r1), MMS) * Mwd) ** 2) * (np.where(r1 < RMS, m(r1), MMS) + Mwd) / (r1 ** 5)
     dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r2 < RMS, m(r2), MMS) * Mwd) ** 2) * (np.where(r2 < RMS, m(r2), MMS) + Mwd) / (r2 ** 5)
     
@@ -625,39 +679,40 @@ def time_plots(t_e1, t_e2,
     """
 
     fig, axs = plt.subplots(2, 3, figsize=(15, 8), tight_layout = True)
-    #xticks = [10**(-1), 10**(0), 10**(1), 10**(2), 2*10**(2)]
     
     ax = axs[0][0]
     ax.plot(t_2, (E_2-E_2[0])/E_2[0], color = "black", label="DP method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
+    ax.set_yscale("log")
     ax.legend(loc="best", frameon=False, handlelength=0)
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log") 
     
     ax = axs[1][0]
     ax.plot(t_1, (E_1-E_1[0])/E_1[0], color = "black", label="RKF method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
+    ax.set_yscale("log")
     ax.legend(loc="best", frameon=False, handlelength=0)
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log") 
     
     ax = axs[0][1]
     ax.plot(e_2, color="black", linewidth=1.6)
     ax.set_ylabel(r"Eccentricity $e$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log")
     
     ax = axs[1][1]
     ax.plot(e_1, color="black", linewidth=1.6)
     ax.set_ylabel(r"Eccentricity $e$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log") 
     
     ax = axs[0][2]
     ax.plot(t_2, r_2, color="black", linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel("$r$ $[R_{\odot}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log")
     
     ax = axs[1][2]
     ax.plot(t_1, r_1, color="black", linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel("$r\quad [R_{\odot}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log") 
     
 def time_velocity_plots(t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1, v_1,
                         t_2, r_2, phi_2, vr_2, vphi_2, E_2, e_2, v_2):
@@ -671,35 +726,63 @@ def time_velocity_plots(t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1, v_1,
     ax = axs[0][0]
     ax.plot(t_2, vr_2, color = "black", label="DP method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0)
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log") 
     
     ax = axs[1][0]
     ax.plot(t_1, vr_1, color = "black", label="RKF method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0)
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_xscale("log")
     
     ax = axs[0][1]
     ax.plot(t_2, vphi_2, color="black", linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{\phi}\quad [rad\cdot days^{-1}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_yscale("symlog")
+    ax.set_xscale("log") 
     
     ax = axs[1][1]
     ax.plot(t_1, vphi_1, color="black", linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{\phi}\quad [rad\cdot days^{-1}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_yscale("symlog")
+    ax.set_xscale("log") 
     
     ax = axs[0][2]
     ax.plot(t_2, v_2, color = "black",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\|v\|\quad [R_{\odot}\cdot days^{-1}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_yscale("symlog")
+    ax.set_xscale("log")
     
     ax = axs[1][2]
     ax.plot(t_1, v_1, color="black", linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\|v\|\quad [rad\cdot days^{-1}]$")
-    #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
+    ax.set_yscale("symlog")
+    ax.set_xscale("log") 
     
+def plot_precessions(te_1, te_2, trp_1, trp_2,
+                     e_dot_1, e_dot_2, rp_dot_1, rp_dot_2):
+    """
+    Plots the rate of change of the periastron and the eccentricity for initially eccentric orits.
+    """
+    
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(te_1, e_dot_1, color = "black", label=r"RKF method")
+    ax.plot(te_2, e_dot_2, color = "red", label=r"DP method")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{e}\quad [days^{-1}]$")
+    ax.set_yscale("log") 
+    ax.legend(handlelength=1.5, loc="best")
+    
+    ax = axs[1]
+    ax.plot(trp_1, rp_dot_1, color = "black", label=r"RKF method")
+    ax.plot(trp_2, rp_dot_2, color = "red", label=r"DP method")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}_{p}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_yscale("log")
+    ax.legend(handlelength=1.5, loc="best")
+
 def angle_plots(t_phi_min_1, t_phi_max_1,
                 t_phi_min_2, t_phi_max_2,
                 phi_max_1, phi_min_1,
@@ -736,25 +819,26 @@ def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4):
     """
     
     r1 = np.array(r1) ; r2 = np.array(r2)
+    dEdt1 = np.array(dEdt1) ; dEdt2 = np.array(dEdt2) ; dEdt3 = np.array(dEdt3) ; dEdt4 = np.array(dEdt4)
     
     fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout = True)
     
     ax = axs[0][0]
-    ax.plot(r1, dEdt1, color="black")
+    ax.plot(r1[:-2], dEdt1[:-2], color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     ax.set_yscale('symlog')
     
     ax = axs[1][0]
-    ax.plot(r2, dEdt2, color="black")
+    ax.plot(r2[:-2], dEdt2[:-2], color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     ax.set_yscale('symlog')
     
     ax = axs[0][1]
-    ax.plot(r1, dEdt3, color="black")
+    ax.plot(r1[:-2], dEdt3[:-2], color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     
     ax = axs[1][1]
-    ax.plot(r2, dEdt4, color="black")
+    ax.plot(r2[:-2], dEdt4[:-2], color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     
 def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, MMS, RMS):
@@ -856,3 +940,23 @@ def load_data_from_file(folder_name, file_name):
     vphi = np.array(items[4][1])
 
     return t, r, phi, vr, vphi
+
+# ----------------------------------------------------------------------------
+# Saving figures in .png and .pdf formats.
+# ----------------------------------------------------------------------------
+
+class FigureSaver:
+    def __init__(self):
+        self.figure_count = 1
+
+    def save_last_figure(self, folder_name):
+        if not os.path.exists(folder_name):
+            os.makedirs(folder_name)
+
+        file_name = f"{folder_name} - {str(self.figure_count).zfill(2)}"
+        
+        # Save the current figure as .png and .pdf
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=600)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
+
+        self.figure_count += 1  # Increment the figure count

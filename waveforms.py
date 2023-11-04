@@ -15,17 +15,16 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
     m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
     
-    # # Interpolate orbits, so as to get a more uniform representation of the orbital evolution (which was calculated adaptively).
-    # r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    # t = np.linspace(t[0], t[-1], 10*len(t))
-    # r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
+    # Interpolate orbits, so as to get a more uniform representation of the orbital evolution (which was calculated adaptively).
+    r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
+    t = np.linspace(t[0], t[-1], len(t))
+    r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
     
     
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
-    m1 = m1(r)
     mu = m1 * m2 / (m1 + m2)
-    vmu = np.gradient(mu, t)
-    amu = np.gradient(vmu, t)
+    vmu = 0
+    amu = 0
     ar = np.gradient(vr, t)
     aphi = np.gradient(vphi, t)
     
@@ -59,11 +58,11 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
           )
     
     # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
-    hpt = PchipInterpolator(t, hpt)
-    hxt = PchipInterpolator(t, hxt)
-    t = np.linspace(t[0], t[-1], len(t))
-    hpt = hpt(t)
-    hxt = hxt(t)
+    # hpt = PchipInterpolator(t, hpt)
+    # hxt = PchipInterpolator(t, hxt)
+    # t = np.linspace(t[0], t[-1], len(t))
+    # hpt = hpt(t)
+    # hxt = hxt(t)
     
     # Calculate f, h_{+,x}(f) by applying an FFT.
     N = len(t) 
@@ -78,7 +77,7 @@ def plot_ht(t, hpt, hxt, method):
     Plots the waveforms h_{+,x}(t) against time.
     """
     # Interpolations for continuous plotting.
-    t_int = np.linspace(t[0], t[-1], len(t))
+    t_int = np.linspace(t[0], t[-1], 20*len(t))
     hpt_int = PchipInterpolator(t, hpt)
     hxt_int = PchipInterpolator(t, hxt)
     
