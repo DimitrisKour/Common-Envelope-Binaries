@@ -447,12 +447,12 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
         for i in range(len(max_indices_2)):
             phi_max_2[i] = wrap_to_2pi(phi_max_2[i])
     else:
-        phi_max_2 = wrap_to_2pi(phi_max_2)
+        phi_max_2 = np.array([0])
     if len(min_indices_2) >= 1:
         for i in range(len(min_indices_2)):
             phi_min_2[i] = wrap_to_2pi(phi_min_2[i])
     else:
-        phi_min_2 = wrap_to_2pi(phi_min_2)
+        phi_min_2 = np.array([0])
     
     max_indices_1 = signal.argrelextrema(r_1, np.greater)[0]
     min_indices_1 = signal.argrelextrema(r_1, np.less)[0]
@@ -465,12 +465,12 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
         for i in range(len(max_indices_1)):
             phi_max_1[i] = wrap_to_2pi(phi_max_1[i])
     else:
-        phi_max_1 = wrap_to_2pi(phi_max_1)
+        phi_max_1 = np.array([0])
     if len(min_indices_1) >= 1:
         for i in range(len(min_indices_1)):
             phi_min_1[i] = wrap_to_2pi(phi_min_1[i])
     else:
-        phi_min_1 = wrap_to_2pi(phi_min_1)
+        phi_min_1 = np.array([0])
      
     te_1 = np.array([])
     if len(r_min_1) == 0 or len(r_max_1) == 0:
@@ -796,20 +796,20 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #xticks = [10**(-1), 10**(0), 10**(1), 10**(2)]
 
     ax = axs[0]
-    ax.plot(t_phi_max_2, phi_max_2, color = "blue", label=r"DP method")
-    ax.plot(t_phi_max_1, phi_max_1, color = "red", label=r"RKF method")
+    ax.plot(t_phi_max_2, phi_max_2 - phi_max_2[0], color = "blue", label=r"DP method")
+    ax.plot(t_phi_max_1, phi_max_1 - phi_max_1[0], color = "red", label=r"RKF method")
     #phi0 = phi_max_1[0]
     #ax.set_ylim(phi0-lim1, phi0+lim2)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\phi\left(r_{max}\right)\quad [rad]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta\phi\left(r_{max}\right)\quad [rad]$")
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
     ax = axs[1]
-    ax.plot(t_phi_min_2, phi_min_2, color = "blue", label=r"DP method")
-    ax.plot(t_phi_min_1, phi_min_1, color = "red", label=r"RKF method")
+    ax.plot(t_phi_min_2, phi_min_2 - phi_min_2[0], color = "blue", label=r"DP method")
+    ax.plot(t_phi_min_1, phi_min_1 - phi_min_1[0], color = "red", label=r"RKF method")
     #phi0 = phi_min_1[0]
     #ax.set_ylim(phi0-lim3, phi0+lim4)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\phi\left(r_{min}\right)\quad [rad]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta\phi\left(r_{min}\right)\quad [rad]$")
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
