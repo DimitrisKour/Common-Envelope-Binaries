@@ -3,6 +3,7 @@ Contains all necessary utility functions to solve systems of 4 ODEs.
 Also contains some other utility and plotting function related to mechanics problems.
 """
 import os
+import subprocess
 import pickle
 import numpy as np
 import scipy.signal as signal
@@ -443,12 +444,12 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
     phi_max_2 = phi_2[max_indices_2]
     phi_min_2 = phi_2[min_indices_2]
     
-    if len(max_indices_2) >= 1:
+    if len(max_indices_2) > 0:
         for i in range(len(max_indices_2)):
             phi_max_2[i] = wrap_to_2pi(phi_max_2[i])
     else:
         phi_max_2 = np.array([0])
-    if len(min_indices_2) >= 1:
+    if len(min_indices_2) > 0:
         for i in range(len(min_indices_2)):
             phi_min_2[i] = wrap_to_2pi(phi_min_2[i])
     else:
@@ -461,21 +462,20 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
     phi_max_1 = phi_1[max_indices_1]
     phi_min_1 = phi_1[min_indices_1]
     
-    if len(max_indices_1) >= 1:
+    if len(max_indices_1) > 0:
         for i in range(len(max_indices_1)):
             phi_max_1[i] = wrap_to_2pi(phi_max_1[i])
     else:
         phi_max_1 = np.array([0])
-    if len(min_indices_1) >= 1:
+    if len(min_indices_1) > 0:
         for i in range(len(min_indices_1)):
             phi_min_1[i] = wrap_to_2pi(phi_min_1[i])
     else:
         phi_min_1 = np.array([0])
      
-    te_1 = np.array([])
     if len(r_min_1) == 0 or len(r_max_1) == 0:
-        e_1 = [0]
-        te_1 = [0]
+        e_1 = np.array([0])
+        te_1 = np.array([0])
     elif len(r_min_1) <= len(r_max_1):
         te_1 = t_1[min_indices_1]
         for i in range(len(r_min_1)):   
@@ -485,10 +485,9 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
         for i in range(len(r_max_1)):   
             e_1.append((r_max_1[i] - r_min_1[i]) / (r_max_1[i] + r_min_1[i]))
 
-    te_2 = np.array([])
     if len(r_min_2) == 0 or len(r_max_2) == 0:
-        e_2 = [0]
-        te_2 = [0]
+        e_2 = np.array([0])
+        te_2 = np.array([0])
     elif len(r_min_2) <= len(r_max_2):
         te_2 = t_2[min_indices_2]
         for i in range(len(r_min_2)):   
@@ -506,13 +505,19 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
     t_phi_min_2 = np.linspace(0, max_t2, len(phi_min_2))
     
     # Compute dot{r}_{p} and \dot{e}.
-    # Method 1.
-    if len(t_1) > 0 and len(min_indices_1) > 0:
+    # Method 1
+    if len(te_1) > 0 and len(min_indices_1) > 0:
         trp_1 = t_1[min_indices_1]
         rp_1 = r_1[min_indices_1]
         if len(e_1) > 0:
-            e_dot_1 = np.gradient(e_1, te_1)
-            rp_dot_1 = np.gradient(rp_1, trp_1)
+            try:
+                e_dot_1 = np.gradient(e_1, te_1)
+            except ValueError:
+                e_dot_1 = np.array([0])
+            try:
+                rp_dot_1 = np.gradient(rp_1, trp_1)
+            except ValueError:
+                rp_dot_1 = np.array([0])
         else:
             e_dot_1 = np.array([0])
             rp_dot_1 = np.array([0])
@@ -521,16 +526,22 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
         rp_1 = np.array([0])
         e_dot_1 = np.array([0])
         rp_dot_1 = np.array([0])
-    mean_rp_1 = np.mean(rp_1)
-    mean_e_1 = np.mean(e_1)
+    mean_rp_1 = np.mean(rp_dot_1)
+    mean_e_1 = np.mean(e_dot_1)
 
-    # Method 2.
-    if len(t_2) > 0 and len(min_indices_2) > 0:
+    # Method 2
+    if len(te_2) > 0 and len(min_indices_2) > 0:
         trp_2 = t_2[min_indices_2]
         rp_2 = r_2[min_indices_2]
         if len(e_2) > 0:
-            e_dot_2 = np.gradient(e_2, te_2)
-            rp_dot_2 = np.gradient(rp_2, trp_2)
+            try:
+                e_dot_2 = np.gradient(e_2, te_2)
+            except ValueError:
+                e_dot_2 = np.array([0])
+            try:
+                rp_dot_2 = np.gradient(rp_2, trp_2)
+            except ValueError:
+                rp_dot_2 = np.array([0])
         else:
             e_dot_2 = np.array([0])
             rp_dot_2 = np.array([0])
@@ -695,13 +706,13 @@ def time_plots(t_e1, t_e2,
     ax.set_xscale("log") 
     
     ax = axs[0][1]
-    ax.plot(e_2, color="black", linewidth=1.6)
-    ax.set_ylabel(r"Eccentricity $e$")
+    ax.plot(t_e2, e_2, color="black", linewidth=1.6)
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"Eccentricity $e$")
     ax.set_xscale("log")
     
     ax = axs[1][1]
-    ax.plot(e_1, color="black", linewidth=1.6)
-    ax.set_ylabel(r"Eccentricity $e$")
+    ax.plot(t_e1, e_1, color="black", linewidth=1.6)
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"Eccentricity $e$")
     ax.set_xscale("log") 
     
     ax = axs[0][2]
@@ -960,3 +971,24 @@ class FigureSaver:
         plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
 
         self.figure_count += 1  # Increment the figure count
+        
+# ----------------------------------------------------------------------------
+# Saving the output of the terminal.
+# ----------------------------------------------------------------------------
+
+def save_terminal_output_to_file(folder_path, file_name='output.txt'):
+    """
+    Save the output of the current script's execution in the terminal to a file.
+
+    Parameters:
+    folder_path (str): The path to the folder where the output file will be saved.
+    file_name (str): The name of the output file. Defaults to 'output.txt'.
+    """
+    if not os.path.exists(folder_path):
+        os.makedirs(folder_path)
+
+    file_path = os.path.join(folder_path, file_name)
+    with open(file_path, 'w') as f:
+        # Run the current script and save the output to the file
+        result = subprocess.run(['python', os.path.basename(__file__)], stdout=subprocess.PIPE, text=True)
+        f.write(result.stdout)

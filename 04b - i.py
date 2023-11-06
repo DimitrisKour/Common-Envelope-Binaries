@@ -608,6 +608,8 @@ plt.close()
 # saver.save_last_figure(fig_folder)
 # plt.close()
 
+save_terminal_output_to_file(folder_path=folder_name)
+
 # -----------------------------------------------------------------------------------------
 # End of code.
 # -----------------------------------------------------------------------------------------

@@ -695,6 +695,8 @@ plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot
 saver.save_last_figure(fig_folder)
 plt.close() 
 
+save_terminal_output_to_file(folder_path=folder_name)
+
 # -----------------------------------------------------------------------------------------
 # End of code.
 # -----------------------------------------------------------------------------------------

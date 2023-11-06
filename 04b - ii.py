@@ -4,6 +4,7 @@
 
 from internal_structure import *
 from utils import *
+from eccentric_orbits import *
 
 # Necessary initializations to save figures automatically.
 saver = FigureSaver()
@@ -127,405 +128,1188 @@ folder_name = "04b_ii - Results"
 # Solution 01b: e_i=0.2 - M_{GB}=1.0.
 # -----------------------------------------------------------------------------------------
 
+index = 799
+filename1 = "one_solar_mass/trimmed_history.data"
+filename2 = "one_solar_mass/profile20.data"
+
+star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+                                                                                  filename2=filename2,
+                                                                                  index=index,
+                                                                                  GB=True)
+plt.close()
+
+plot_GDF(m=m, T=T, radius=R1)
+plt.close()
+
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+
+R2 = R_WD(m2)
+
+print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
+
+# 1st run.
+
 e0 = 0.2
-rp = R1-R2
+rp = R1 - R2
 r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
 vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
-Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
-print(f"Gravitational Timescale: {Timescale:.5f} days")
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
 
-max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 6 ; sensitivity2 = 5
+max_t = 100
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 6 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
+t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1 = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                        GB=True)
-print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
 data_dict = {
-    "t_RKF": t_RKF,
-    "r_RKF": r_RKF,
-    "phi_RKF": phi_RKF,
-    "vr_RKF": vr_RKF,
-    "vphi_RKF": vphi_RKF
+    "t_RKF": t_RKF_1,
+    "r_RKF": r_RKF_1,
+    "phi_RKF": phi_RKF_1,
+    "vr_RKF": vr_RKF_1,
+    "vphi_RKF": vphi_RKF_1
 }
-file_name = "04b - 01.pkl"
+file_name = "04a - 01.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 6*R2,
+t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1 = Dormand_Prince_system_4(he_core_radius, 6*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                          GB=True)
-print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+print(f"Orbital evolution lasted for t = {t_DP_1[-1]:.5F} days.")
 
 data_dict = {
-    "t_DP": t_DP,
-    "r_DP": r_DP,
-    "phi_DP": phi_DP,
-    "vr_DP": vr_DP,
-    "vphi_DP": vphi_DP
+    "t_DP": t_DP_1,
+    "r_DP": r_DP_1,
+    "phi_DP": phi_DP_1,
+    "vr_DP": vr_DP_1,
+    "vphi_DP": vphi_DP_1
 }
-file_name = "04b - 02.pkl"
+file_name = "04a - 02.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
-get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                    r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+x_RKF_1, y_RKF_1, x_DP_1, y_DP_1, x1_RKF_1, x2_RKF_1, y1_RKF_1, y2_RKF_1, x1_DP_1, x2_DP_1, y1_DP_1, y2_DP_1 = \
+get_x_y_coordinates(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                    r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                     m1=m1, m2=m2)
 
-v_RKF, v_DP = velocity(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                       r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP)
+v_RKF_1, v_DP_1 = velocity(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                       r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1)
 
-plot_orbital_separation(x_1=x_RKF, y_1=y_RKF,
-                        x_2=x_DP, y_2=y_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-plot_two_bodies(x1_1=x1_RKF, y1_1=y1_RKF, x2_1=x2_RKF, y2_1=y2_RKF,
-                x1_2=x1_DP, y1_2=y1_DP, x2_2=x2_DP, y2_2=y2_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-E_RKF, E_DP = energy(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                     r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+E_RKF_1, E_DP_1 = energy(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                     r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                      G=G, m1=m1, m2=m2)
 
-t_e1, t_e2, t_phi_max_RKF, t_phi_min_RKF, t_phi_max_DP, t_phi_min_DP, phi_max_DP, phi_min_DP, phi_max_RKF, phi_min_RKF, e_DP, e_RKF, \
-trp_RKF, te_RKF, rp_RKF, e_dot_RKF, rp_dot_RKF, mean_e_RKF, mean_rp_RKF, trp_DP, te_DP, rp_DP, e_dot_DP, rp_dot_DP, mean_e_DP, mean_rp_DP = \
-eccentricity(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-             t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
-             max_t1=t_RKF[-1], max_t2=t_DP[-1])
+t_e1_1, t_e2_1, t_phi_max_RKF_1, t_phi_min_RKF_1, t_phi_max_DP_1, t_phi_min_DP_1, phi_max_DP_1, phi_min_DP_1, phi_max_RKF_1, phi_min_RKF_1, e_DP_1, e_RKF_1, \
+trp_RKF_1, te_RKF_1, rp_RKF_1, e_dot_RKF_1, rp_dot_RKF_1, mean_e_RKF_1, mean_rp_RKF_1, trp_DP_1, te_DP_1, rp_DP_1, e_dot_DP_1, rp_dot_DP_1, mean_e_DP_1, mean_rp_DP_1 = \
+eccentricity(t_1=t_RKF_1, r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+             t_2=t_DP_1, r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
+             max_t1=t_RKF_1[-1], max_t2=t_DP_1[-1])
 
-plot_precessions(te_1=te_RKF, te_2=te_DP, trp_1=trp_RKF, trp_2=trp_DP,
-                 e_dot_1=e_dot_RKF, e_dot_2=e_dot_DP, rp_dot_1=rp_dot_RKF, rp_dot_2=rp_dot_DP)
+E_dot_DP_1, E_dot_RKF_1, E_dot_GW_DP_1, E_dot_GW_RKF_1 = dEdt(t1=t_DP_1, r1=r_DP_1, E1=E_DP_1, t2=t_RKF_1, r2=r_RKF_1, E2=E_RKF_1, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 2nd run.
+
+e0 = 0.1
+dt = (e0 - e_DP_1[-1]) / mean_e_DP_1
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_1[-1] + mean_rp_DP_1 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100
+t0 = t_DP_1[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 6 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+
+data_dict = {
+    "t_RKF": t_RKF_2,
+    "r_RKF": r_RKF_2,
+    "phi_RKF": phi_RKF_2,
+    "vr_RKF": vr_RKF_2,
+    "vphi_RKF": vphi_RKF_2
+}
+file_name = "04a - 03.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+
+data_dict = {
+    "t_DP": t_DP_2,
+    "r_DP": r_DP_2,
+    "phi_DP": phi_DP_2,
+    "vr_DP": vr_DP_2,
+    "vphi_DP": vphi_DP_2
+}
+file_name = "04a - 04.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_2, y_RKF_2, x_DP_2, y_DP_2, x1_RKF_2, x2_RKF_2, y1_RKF_2, y2_RKF_2, x1_DP_2, x2_DP_2, y1_DP_2, y2_DP_2 = \
+get_x_y_coordinates(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                    r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                    m1=m1, m2=m2)
+
+v_RKF_2, v_DP_2 = velocity(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                       r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2)
+
+E_RKF_2, E_DP_2 = energy(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                     r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_2, t_e2_2, t_phi_max_RKF_2, t_phi_min_RKF_2, t_phi_max_DP_2, t_phi_min_DP_2, phi_max_DP_2, phi_min_DP_2, phi_max_RKF_2, phi_min_RKF_2, e_DP_2, e_RKF_2, \
+trp_RKF_2, te_RKF_2, rp_RKF_2, e_dot_RKF_2, rp_dot_RKF_2, mean_e_RKF_2, mean_rp_RKF_2, trp_DP_2, te_DP_2, rp_DP_2, e_dot_DP_2, rp_dot_DP_2, mean_e_DP_2, mean_rp_DP_2 = \
+eccentricity(t_1=t_RKF_2, r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+             t_2=t_DP_2, r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+             max_t1=t_RKF_2[-1], max_t2=t_DP_2[-1])
+
+E_dot_DP_2, E_dot_RKF_2, E_dot_GW_DP_2, E_dot_GW_RKF_2 = dEdt(t1=t_DP_2, r1=r_DP_2, E1=E_DP_2, t2=t_RKF_2, r2=r_RKF_2, E2=E_RKF_2, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 3rd run.
+
+e0 = 0.05
+dt = (e0 - e_DP_2[-1]) / mean_e_DP_2
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_2[-1] + mean_rp_DP_2 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100000
+t0 = t_DP_2[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 6 ; sensitivity2 = 0.6
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+print(f"Orbital evolution lasted for t = {(t_RKF_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_RKF_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_RKF": t_RKF_3,
+    "r_RKF": r_RKF_3,
+    "phi_RKF": phi_RKF_3,
+    "vr_RKF": vr_RKF_3,
+    "vphi_RKF": vphi_RKF_3
+}
+file_name = "04a - 05.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+print(f"Orbital evolution lasted for t = {(t_DP_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_DP_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP_3,
+    "r_DP": r_DP_3,
+    "phi_DP": phi_DP_3,
+    "vr_DP": vr_DP_3,
+    "vphi_DP": vphi_DP_3
+}
+file_name = "04a - 06.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_3, y_RKF_3, x_DP_3, y_DP_3, x1_RKF_3, x2_RKF_3, y1_RKF_3, y2_RKF_3, x1_DP_3, x2_DP_3, y1_DP_3, y2_DP_3 = \
+get_x_y_coordinates(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                    r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                    m1=m1, m2=m2)
+
+v_RKF_3, v_DP_3 = velocity(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                       r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3)
+
+E_RKF_3, E_DP_3 = energy(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                     r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_3, t_e2_3, t_phi_max_RKF_3, t_phi_min_RKF_3, t_phi_max_DP_3, t_phi_min_DP_3, phi_max_DP_3, phi_min_DP_3, phi_max_RKF_3, phi_min_RKF_3, e_DP_3, e_RKF_3, \
+trp_RKF_3, te_RKF_3, rp_RKF_3, e_dot_RKF_3, rp_dot_RKF_3, mean_e_RKF_3, mean_rp_RKF_3, trp_DP_3, te_DP_3, rp_DP_3, e_dot_DP_3, rp_dot_DP_3, mean_e_DP_3, mean_rp_DP_3 = \
+eccentricity(t_1=t_RKF_3, r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+             t_2=t_DP_3, r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+             max_t1=t_RKF_3[-1], max_t2=t_DP_3[-1])
+
+E_dot_DP_3, E_dot_RKF_3, E_dot_GW_DP_3, E_dot_GW_RKF_3 = dEdt(t1=t_DP_3, r1=r_DP_3, E1=E_DP_3, t2=t_RKF_3, r2=r_RKF_3, E2=E_RKF_3, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# Combined plots.
+
+plot_orbital_separation_e(x_RKF_1, y_RKF_1,
+                          x_RKF_2, y_RKF_2,
+                          x_RKF_3, y_RKF_3,
+                          x_DP_1, y_DP_1,
+                          x_DP_2, y_DP_2,
+                          x_DP_3, y_DP_3,
+)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-time_plots(t_e1=t_e1, t_e2=t_e2,
-           t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
-saver.save_last_figure(fig_folder)
+plot_two_bodies_e(x1_RKF_1, y1_RKF_1, x2_RKF_1, y2_RKF_1,
+                  x1_RKF_2, y1_RKF_2, x2_RKF_2, y2_RKF_2,
+                  x1_RKF_3, y1_RKF_3, x2_RKF_3, y2_RKF_3,
+                  x1_DP_1, y1_DP_1, x2_DP_1, y2_DP_1,
+                  x1_DP_2, y1_DP_2, x2_DP_2, y2_DP_2,
+                  x1_DP_3, y1_DP_3, x2_DP_3, y2_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
-saver.save_last_figure(fig_folder)
+plot_precessions_e(te_RKF_1, te_DP_1, trp_RKF_1, trp_DP_1,
+                   te_RKF_2, te_DP_2, trp_RKF_2, trp_DP_2,
+                   te_RKF_3, te_DP_3, trp_RKF_3, trp_DP_3,
+                   e_dot_RKF_1, e_dot_DP_1, rp_dot_RKF_1, rp_dot_DP_1,
+                   e_dot_RKF_2, e_dot_DP_2, rp_dot_RKF_2, rp_dot_DP_2,
+                   e_dot_RKF_3, e_dot_DP_3, rp_dot_RKF_3, rp_dot_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
-            t_phi_min_2=t_phi_min_DP, t_phi_max_2=t_phi_max_DP,
-            phi_max_1=phi_max_RKF, phi_min_1=phi_min_RKF,
-            phi_max_2=phi_max_DP, phi_min_2=phi_min_DP)
-saver.save_last_figure(fig_folder)
+time_plots_e(t_e1_1, t_e2_1,
+             t_e1_2, t_e2_2,
+             t_e1_3, t_e2_3,
+             t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1,
+             t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2,
+             t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3,
+             t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1,
+             t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2,
+             t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
+time_velocity_plots_e(t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1, v_RKF_1,
+                      t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2, v_RKF_2,
+                      t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3, v_RKF_3,
+                      t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1, v_DP_1,
+                      t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2, v_DP_2,
+                      t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3, v_DP_3,
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
-saver.save_last_figure(fig_folder)
+angle_plots_e(t_phi_min_RKF_1, t_phi_max_RKF_1,
+              t_phi_min_RKF_2, t_phi_max_RKF_2,
+              t_phi_min_RKF_3, t_phi_max_RKF_3,
+              t_phi_min_DP_1, t_phi_max_DP_1,
+              t_phi_min_DP_2, t_phi_max_DP_2,
+              t_phi_min_DP_3, t_phi_max_DP_3,
+              phi_max_RKF_1, phi_min_RKF_1,
+              phi_max_RKF_2, phi_min_RKF_2,
+              phi_max_RKF_3, phi_min_RKF_3,
+              phi_max_DP_1, phi_min_DP_1,
+              phi_max_DP_2, phi_min_DP_2,
+              phi_max_DP_3, phi_min_DP_3,
+              lim1=5e-1, lim2=5e-1, lim3=5e-1, lim4=5e-1
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
+plot_energy_loss_e(r_DP_1, r_RKF_1, E_dot_DP_1, E_dot_RKF_1,E_dot_GW_DP_1, E_dot_GW_RKF_1,
+                   r_DP_2, r_RKF_2, E_dot_DP_2, E_dot_RKF_2,E_dot_GW_DP_2, E_dot_GW_RKF_2,
+                   r_DP_3, r_RKF_3, E_dot_DP_3, E_dot_RKF_3,E_dot_GW_DP_3, E_dot_GW_RKF_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
 # -----------------------------------------------------------------------------------------
 # Solution 02b: e_i=0.2 - M_{GB}=3.0.
 # -----------------------------------------------------------------------------------------
 
+index = 7764
+filename1 = "three_solar_mass/trimmed_history.data"
+filename2 = "three_solar_mass/profile160.data"
+
+star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+                                                                                  filename2=filename2,
+                                                                                  index=index,
+                                                                                  GB=True)
+plt.close()
+
+plot_GDF(m=m, T=T, radius=R1)
+plt.close()
+
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+
+R2 = R_WD(m2)
+
+print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
+
+# 1st run.
+
 e0 = 0.2
-rp = R1-R2
+rp = R1 - R2
 r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
 vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
-Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
-print(f"Gravitational Timescale: {Timescale:.5f} days")
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
 
-max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 9.8 ; sensitivity2 = 8.5
+max_t = 100
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 9.8 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
+t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1 = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                        GB=True)
-print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
 data_dict = {
-    "t_RKF": t_RKF,
-    "r_RKF": r_RKF,
-    "phi_RKF": phi_RKF,
-    "vr_RKF": vr_RKF,
-    "vphi_RKF": vphi_RKF
+    "t_RKF": t_RKF_1,
+    "r_RKF": r_RKF_1,
+    "phi_RKF": phi_RKF_1,
+    "vr_RKF": vr_RKF_1,
+    "vphi_RKF": vphi_RKF_1
 }
-file_name = "04b - 03.pkl"
+file_name = "04a - 07.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 6*R2,
+t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1 = Dormand_Prince_system_4(he_core_radius, 6*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                          GB=True)
-print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+print(f"Orbital evolution lasted for t = {t_DP_1[-1]:.5F} days.")
 
 data_dict = {
-    "t_DP": t_DP,
-    "r_DP": r_DP,
-    "phi_DP": phi_DP,
-    "vr_DP": vr_DP,
-    "vphi_DP": vphi_DP
+    "t_DP": t_DP_1,
+    "r_DP": r_DP_1,
+    "phi_DP": phi_DP_1,
+    "vr_DP": vr_DP_1,
+    "vphi_DP": vphi_DP_1
 }
-file_name = "04b - 04.pkl"
+file_name = "04a - 08.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
-get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                    r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+x_RKF_1, y_RKF_1, x_DP_1, y_DP_1, x1_RKF_1, x2_RKF_1, y1_RKF_1, y2_RKF_1, x1_DP_1, x2_DP_1, y1_DP_1, y2_DP_1 = \
+get_x_y_coordinates(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                    r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                     m1=m1, m2=m2)
 
-v_RKF, v_DP = velocity(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                       r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP)
+v_RKF_1, v_DP_1 = velocity(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                       r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1)
 
-plot_orbital_separation(x_1=x_RKF, y_1=y_RKF,
-                        x_2=x_DP, y_2=y_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-plot_two_bodies(x1_1=x1_RKF, y1_1=y1_RKF, x2_1=x2_RKF, y2_1=y2_RKF,
-                x1_2=x1_DP, y1_2=y1_DP, x2_2=x2_DP, y2_2=y2_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-E_RKF, E_DP = energy(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                     r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+E_RKF_1, E_DP_1 = energy(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                     r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                      G=G, m1=m1, m2=m2)
 
-t_e1, t_e2, t_phi_max_RKF, t_phi_min_RKF, t_phi_max_DP, t_phi_min_DP, phi_max_DP, phi_min_DP, phi_max_RKF, phi_min_RKF, e_DP, e_RKF, \
-trp_RKF, te_RKF, rp_RKF, e_dot_RKF, rp_dot_RKF, mean_e_RKF, mean_rp_RKF, trp_DP, te_DP, rp_DP, e_dot_DP, rp_dot_DP, mean_e_DP, mean_rp_DP = \
-eccentricity(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-             t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
-             max_t1=t_RKF[-1], max_t2=t_DP[-1])
+t_e1_1, t_e2_1, t_phi_max_RKF_1, t_phi_min_RKF_1, t_phi_max_DP_1, t_phi_min_DP_1, phi_max_DP_1, phi_min_DP_1, phi_max_RKF_1, phi_min_RKF_1, e_DP_1, e_RKF_1, \
+trp_RKF_1, te_RKF_1, rp_RKF_1, e_dot_RKF_1, rp_dot_RKF_1, mean_e_RKF_1, mean_rp_RKF_1, trp_DP_1, te_DP_1, rp_DP_1, e_dot_DP_1, rp_dot_DP_1, mean_e_DP_1, mean_rp_DP_1 = \
+eccentricity(t_1=t_RKF_1, r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+             t_2=t_DP_1, r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
+             max_t1=t_RKF_1[-1], max_t2=t_DP_1[-1])
 
-plot_precessions(te_1=te_RKF, te_2=te_DP, trp_1=trp_RKF, trp_2=trp_DP,
-                 e_dot_1=e_dot_RKF, e_dot_2=e_dot_DP, rp_dot_1=rp_dot_RKF, rp_dot_2=rp_dot_DP)
+E_dot_DP_1, E_dot_RKF_1, E_dot_GW_DP_1, E_dot_GW_RKF_1 = dEdt(t1=t_DP_1, r1=r_DP_1, E1=E_DP_1, t2=t_RKF_1, r2=r_RKF_1, E2=E_RKF_1, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 2nd run.
+
+e0 = 0.1
+dt = (e0 - e_DP_1[-1]) / mean_e_DP_1
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_1[-1] + mean_rp_DP_1 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100
+t0 = t_DP_1[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 9.8 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+
+data_dict = {
+    "t_RKF": t_RKF_2,
+    "r_RKF": r_RKF_2,
+    "phi_RKF": phi_RKF_2,
+    "vr_RKF": vr_RKF_2,
+    "vphi_RKF": vphi_RKF_2
+}
+file_name = "04a - 09.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+
+data_dict = {
+    "t_DP": t_DP_2,
+    "r_DP": r_DP_2,
+    "phi_DP": phi_DP_2,
+    "vr_DP": vr_DP_2,
+    "vphi_DP": vphi_DP_2
+}
+file_name = "04a - 10.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_2, y_RKF_2, x_DP_2, y_DP_2, x1_RKF_2, x2_RKF_2, y1_RKF_2, y2_RKF_2, x1_DP_2, x2_DP_2, y1_DP_2, y2_DP_2 = \
+get_x_y_coordinates(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                    r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                    m1=m1, m2=m2)
+
+v_RKF_2, v_DP_2 = velocity(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                       r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2)
+
+E_RKF_2, E_DP_2 = energy(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                     r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_2, t_e2_2, t_phi_max_RKF_2, t_phi_min_RKF_2, t_phi_max_DP_2, t_phi_min_DP_2, phi_max_DP_2, phi_min_DP_2, phi_max_RKF_2, phi_min_RKF_2, e_DP_2, e_RKF_2, \
+trp_RKF_2, te_RKF_2, rp_RKF_2, e_dot_RKF_2, rp_dot_RKF_2, mean_e_RKF_2, mean_rp_RKF_2, trp_DP_2, te_DP_2, rp_DP_2, e_dot_DP_2, rp_dot_DP_2, mean_e_DP_2, mean_rp_DP_2 = \
+eccentricity(t_1=t_RKF_2, r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+             t_2=t_DP_2, r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+             max_t1=t_RKF_2[-1], max_t2=t_DP_2[-1])
+
+E_dot_DP_2, E_dot_RKF_2, E_dot_GW_DP_2, E_dot_GW_RKF_2 = dEdt(t1=t_DP_2, r1=r_DP_2, E1=E_DP_2, t2=t_RKF_2, r2=r_RKF_2, E2=E_RKF_2, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 3rd run.
+
+e0 = 0.05
+dt = (e0 - e_DP_2[-1]) / mean_e_DP_2
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_2[-1] + mean_rp_DP_2 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100000
+t0 = t_DP_2[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 9.8 ; sensitivity2 = 0.6
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+print(f"Orbital evolution lasted for t = {(t_RKF_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_RKF_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_RKF": t_RKF_3,
+    "r_RKF": r_RKF_3,
+    "phi_RKF": phi_RKF_3,
+    "vr_RKF": vr_RKF_3,
+    "vphi_RKF": vphi_RKF_3
+}
+file_name = "04a - 11.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+print(f"Orbital evolution lasted for t = {(t_DP_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_DP_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP_3,
+    "r_DP": r_DP_3,
+    "phi_DP": phi_DP_3,
+    "vr_DP": vr_DP_3,
+    "vphi_DP": vphi_DP_3
+}
+file_name = "04a - 12.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_3, y_RKF_3, x_DP_3, y_DP_3, x1_RKF_3, x2_RKF_3, y1_RKF_3, y2_RKF_3, x1_DP_3, x2_DP_3, y1_DP_3, y2_DP_3 = \
+get_x_y_coordinates(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                    r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                    m1=m1, m2=m2)
+
+v_RKF_3, v_DP_3 = velocity(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                       r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3)
+
+E_RKF_3, E_DP_3 = energy(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                     r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_3, t_e2_3, t_phi_max_RKF_3, t_phi_min_RKF_3, t_phi_max_DP_3, t_phi_min_DP_3, phi_max_DP_3, phi_min_DP_3, phi_max_RKF_3, phi_min_RKF_3, e_DP_3, e_RKF_3, \
+trp_RKF_3, te_RKF_3, rp_RKF_3, e_dot_RKF_3, rp_dot_RKF_3, mean_e_RKF_3, mean_rp_RKF_3, trp_DP_3, te_DP_3, rp_DP_3, e_dot_DP_3, rp_dot_DP_3, mean_e_DP_3, mean_rp_DP_3 = \
+eccentricity(t_1=t_RKF_3, r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+             t_2=t_DP_3, r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+             max_t1=t_RKF_3[-1], max_t2=t_DP_3[-1])
+
+E_dot_DP_3, E_dot_RKF_3, E_dot_GW_DP_3, E_dot_GW_RKF_3 = dEdt(t1=t_DP_3, r1=r_DP_3, E1=E_DP_3, t2=t_RKF_3, r2=r_RKF_3, E2=E_RKF_3, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# Combined plots.
+
+plot_orbital_separation_e(x_RKF_1, y_RKF_1,
+                          x_RKF_2, y_RKF_2,
+                          x_RKF_3, y_RKF_3,
+                          x_DP_1, y_DP_1,
+                          x_DP_2, y_DP_2,
+                          x_DP_3, y_DP_3,
+)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-time_plots(t_e1=t_e1, t_e2=t_e2,
-           t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
-            t_phi_min_2=t_phi_min_DP, t_phi_max_2=t_phi_max_DP,
-            phi_max_1=phi_max_RKF, phi_min_1=phi_min_RKF,
-            phi_max_2=phi_max_DP, phi_min_2=phi_min_DP)
+plot_two_bodies_e(x1_RKF_1, y1_RKF_1, x2_RKF_1, y2_RKF_1,
+                  x1_RKF_2, y1_RKF_2, x2_RKF_2, y2_RKF_2,
+                  x1_RKF_3, y1_RKF_3, x2_RKF_3, y2_RKF_3,
+                  x1_DP_1, y1_DP_1, x2_DP_1, y2_DP_1,
+                  x1_DP_2, y1_DP_2, x2_DP_2, y2_DP_2,
+                  x1_DP_3, y1_DP_3, x2_DP_3, y2_DP_3,
+)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
-
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
-saver.save_last_figure(fig_folder)
+plot_precessions_e(te_RKF_1, te_DP_1, trp_RKF_1, trp_DP_1,
+                   te_RKF_2, te_DP_2, trp_RKF_2, trp_DP_2,
+                   te_RKF_3, te_DP_3, trp_RKF_3, trp_DP_3,
+                   e_dot_RKF_1, e_dot_DP_1, rp_dot_RKF_1, rp_dot_DP_1,
+                   e_dot_RKF_2, e_dot_DP_2, rp_dot_RKF_2, rp_dot_DP_2,
+                   e_dot_RKF_3, e_dot_DP_3, rp_dot_RKF_3, rp_dot_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
+
+time_plots_e(t_e1_1, t_e2_1,
+             t_e1_2, t_e2_2,
+             t_e1_3, t_e2_3,
+             t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1,
+             t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2,
+             t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3,
+             t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1,
+             t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2,
+             t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3,
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
+time_velocity_plots_e(t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1, v_RKF_1,
+                      t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2, v_RKF_2,
+                      t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3, v_RKF_3,
+                      t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1, v_DP_1,
+                      t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2, v_DP_2,
+                      t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3, v_DP_3,
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
+angle_plots_e(t_phi_min_RKF_1, t_phi_max_RKF_1,
+              t_phi_min_RKF_2, t_phi_max_RKF_2,
+              t_phi_min_RKF_3, t_phi_max_RKF_3,
+              t_phi_min_DP_1, t_phi_max_DP_1,
+              t_phi_min_DP_2, t_phi_max_DP_2,
+              t_phi_min_DP_3, t_phi_max_DP_3,
+              phi_max_RKF_1, phi_min_RKF_1,
+              phi_max_RKF_2, phi_min_RKF_2,
+              phi_max_RKF_3, phi_min_RKF_3,
+              phi_max_DP_1, phi_min_DP_1,
+              phi_max_DP_2, phi_min_DP_2,
+              phi_max_DP_3, phi_min_DP_3,
+              lim1=5e-1, lim2=5e-1, lim3=5e-1, lim4=5e-1
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
+plot_energy_loss_e(r_DP_1, r_RKF_1, E_dot_DP_1, E_dot_RKF_1,E_dot_GW_DP_1, E_dot_GW_RKF_1,
+                   r_DP_2, r_RKF_2, E_dot_DP_2, E_dot_RKF_2,E_dot_GW_DP_2, E_dot_GW_RKF_2,
+                   r_DP_3, r_RKF_3, E_dot_DP_3, E_dot_RKF_3,E_dot_GW_DP_3, E_dot_GW_RKF_3,
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
 
 # -----------------------------------------------------------------------------------------
 # Solution 03b: e_i=0.2 - M_{GB}=5.0.
 # -----------------------------------------------------------------------------------------
 
+index = 3565
+filename1 = "five_solar_mass/trimmed_history.data"
+filename2 = "five_solar_mass/profile75.data"
+
+star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+                                                                                  filename2=filename2,
+                                                                                  index=index,
+                                                                                  GB=True)
+plt.close()
+
+plot_GDF(m=m, T=T, radius=R1)
+plt.close()
+
+m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+
+R2 = R_WD(m2)
+
+print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
+
+# 1st run.
+
 e0 = 0.2
-rp = R1-R2
+rp = R1 - R2
 r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
 vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
-Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
-print(f"Gravitational Timescale: {Timescale:.5f} days")
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
 
-max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 38 ; sensitivity2 = 20
+max_t = 100
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 38 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
+t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1 = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                        GB=True)
-print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
 data_dict = {
-    "t_RKF": t_RKF,
-    "r_RKF": r_RKF,
-    "phi_RKF": phi_RKF,
-    "vr_RKF": vr_RKF,
-    "vphi_RKF": vphi_RKF
+    "t_RKF": t_RKF_1,
+    "r_RKF": r_RKF_1,
+    "phi_RKF": phi_RKF_1,
+    "vr_RKF": vr_RKF_1,
+    "vphi_RKF": vphi_RKF_1
 }
-file_name = "04b - 05.pkl"
+file_name = "04a - 13.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 6*R2,
+t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1 = Dormand_Prince_system_4(he_core_radius, 6*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                          GB=True)
-print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+print(f"Orbital evolution lasted for t = {t_DP_1[-1]:.5F} days.")
 
 data_dict = {
-    "t_DP": t_DP,
-    "r_DP": r_DP,
-    "phi_DP": phi_DP,
-    "vr_DP": vr_DP,
-    "vphi_DP": vphi_DP
+    "t_DP": t_DP_1,
+    "r_DP": r_DP_1,
+    "phi_DP": phi_DP_1,
+    "vr_DP": vr_DP_1,
+    "vphi_DP": vphi_DP_1
 }
-file_name = "04b - 06.pkl"
+file_name = "04a - 14.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
-get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                    r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+x_RKF_1, y_RKF_1, x_DP_1, y_DP_1, x1_RKF_1, x2_RKF_1, y1_RKF_1, y2_RKF_1, x1_DP_1, x2_DP_1, y1_DP_1, y2_DP_1 = \
+get_x_y_coordinates(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                    r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                     m1=m1, m2=m2)
 
-v_RKF, v_DP = velocity(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                       r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP)
+v_RKF_1, v_DP_1 = velocity(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                       r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1)
 
-plot_orbital_separation(x_1=x_RKF, y_1=y_RKF,
-                        x_2=x_DP, y_2=y_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-plot_two_bodies(x1_1=x1_RKF, y1_1=y1_RKF, x2_1=x2_RKF, y2_1=y2_RKF,
-                x1_2=x1_DP, y1_2=y1_DP, x2_2=x2_DP, y2_2=y2_DP)
-saver.save_last_figure(fig_folder)
-plt.close()
-
-E_RKF, E_DP = energy(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-                     r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+E_RKF_1, E_DP_1 = energy(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+                     r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
                      G=G, m1=m1, m2=m2)
 
-t_e1, t_e2, t_phi_max_RKF, t_phi_min_RKF, t_phi_max_DP, t_phi_min_DP, phi_max_DP, phi_min_DP, phi_max_RKF, phi_min_RKF, e_DP, e_RKF, \
-trp_RKF, te_RKF, rp_RKF, e_dot_RKF, rp_dot_RKF, mean_e_RKF, mean_rp_RKF, trp_DP, te_DP, rp_DP, e_dot_DP, rp_dot_DP, mean_e_DP, mean_rp_DP = \
-eccentricity(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-             t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
-             max_t1=t_RKF[-1], max_t2=t_DP[-1])
+t_e1_1, t_e2_1, t_phi_max_RKF_1, t_phi_min_RKF_1, t_phi_max_DP_1, t_phi_min_DP_1, phi_max_DP_1, phi_min_DP_1, phi_max_RKF_1, phi_min_RKF_1, e_DP_1, e_RKF_1, \
+trp_RKF_1, te_RKF_1, rp_RKF_1, e_dot_RKF_1, rp_dot_RKF_1, mean_e_RKF_1, mean_rp_RKF_1, trp_DP_1, te_DP_1, rp_DP_1, e_dot_DP_1, rp_dot_DP_1, mean_e_DP_1, mean_rp_DP_1 = \
+eccentricity(t_1=t_RKF_1, r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+             t_2=t_DP_1, r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
+             max_t1=t_RKF_1[-1], max_t2=t_DP_1[-1])
 
-plot_precessions(te_1=te_RKF, te_2=te_DP, trp_1=trp_RKF, trp_2=trp_DP,
-                 e_dot_1=e_dot_RKF, e_dot_2=e_dot_DP, rp_dot_1=rp_dot_RKF, rp_dot_2=rp_dot_DP)
+E_dot_DP_1, E_dot_RKF_1, E_dot_GW_DP_1, E_dot_GW_RKF_1 = dEdt(t1=t_DP_1, r1=r_DP_1, E1=E_DP_1, t2=t_RKF_1, r2=r_RKF_1, E2=E_RKF_1, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 2nd run.
+
+e0 = 0.1
+dt = (e0 - e_DP_1[-1]) / mean_e_DP_1
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_1[-1] + mean_rp_DP_1 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100
+t0 = t_DP_1[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 38 ; sensitivity2 = 0
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+
+data_dict = {
+    "t_RKF": t_RKF_2,
+    "r_RKF": r_RKF_2,
+    "phi_RKF": phi_RKF_2,
+    "vr_RKF": vr_RKF_2,
+    "vphi_RKF": vphi_RKF_2
+}
+file_name = "04a - 15.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+
+data_dict = {
+    "t_DP": t_DP_2,
+    "r_DP": r_DP_2,
+    "phi_DP": phi_DP_2,
+    "vr_DP": vr_DP_2,
+    "vphi_DP": vphi_DP_2
+}
+file_name = "04a - 16.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_2, y_RKF_2, x_DP_2, y_DP_2, x1_RKF_2, x2_RKF_2, y1_RKF_2, y2_RKF_2, x1_DP_2, x2_DP_2, y1_DP_2, y2_DP_2 = \
+get_x_y_coordinates(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                    r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                    m1=m1, m2=m2)
+
+v_RKF_2, v_DP_2 = velocity(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                       r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2)
+
+E_RKF_2, E_DP_2 = energy(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+                     r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_2, t_e2_2, t_phi_max_RKF_2, t_phi_min_RKF_2, t_phi_max_DP_2, t_phi_min_DP_2, phi_max_DP_2, phi_min_DP_2, phi_max_RKF_2, phi_min_RKF_2, e_DP_2, e_RKF_2, \
+trp_RKF_2, te_RKF_2, rp_RKF_2, e_dot_RKF_2, rp_dot_RKF_2, mean_e_RKF_2, mean_rp_RKF_2, trp_DP_2, te_DP_2, rp_DP_2, e_dot_DP_2, rp_dot_DP_2, mean_e_DP_2, mean_rp_DP_2 = \
+eccentricity(t_1=t_RKF_2, r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+             t_2=t_DP_2, r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+             max_t1=t_RKF_2[-1], max_t2=t_DP_2[-1])
+
+E_dot_DP_2, E_dot_RKF_2, E_dot_GW_DP_2, E_dot_GW_RKF_2 = dEdt(t1=t_DP_2, r1=r_DP_2, E1=E_DP_2, t2=t_RKF_2, r2=r_RKF_2, E2=E_RKF_2, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 3rd run.
+
+e0 = 0.05
+dt = (e0 - e_DP_2[-1]) / mean_e_DP_2
+print(f"Evaluating the orbit after t = {dt} days...")
+rp = rp_DP_2[-1] + mean_rp_DP_2 * dt
+r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+alpha = (rp + r0) / 2
+Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+max_t = 100000
+t0 = t_DP_2[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 38 ; sensitivity2 = 0.6
+print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3 = RKF_system_4(he_core_radius, 6*R2,
+                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                       GB=True)
+print(f"Orbital evolution lasted for t = {(t_RKF_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_RKF_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_RKF": t_RKF_3,
+    "r_RKF": r_RKF_3,
+    "phi_RKF": phi_RKF_3,
+    "vr_RKF": vr_RKF_3,
+    "vphi_RKF": vphi_RKF_3
+}
+file_name = "04a - 17.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+                                                         GB=True)
+print(f"Orbital evolution lasted for t = {(t_DP_3[-1] - t0):.5F} days.")
+print(f"Full orbital evolution should approximately last for t = {t_DP_3[-1]:.5F} days.")
+
+data_dict = {
+    "t_DP": t_DP_3,
+    "r_DP": r_DP_3,
+    "phi_DP": phi_DP_3,
+    "vr_DP": vr_DP_3,
+    "vphi_DP": vphi_DP_3
+}
+file_name = "04a - 18.pkl"
+save_data_to_file(data_dict, folder_name, file_name)
+
+x_RKF_3, y_RKF_3, x_DP_3, y_DP_3, x1_RKF_3, x2_RKF_3, y1_RKF_3, y2_RKF_3, x1_DP_3, x2_DP_3, y1_DP_3, y2_DP_3 = \
+get_x_y_coordinates(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                    r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                    m1=m1, m2=m2)
+
+v_RKF_3, v_DP_3 = velocity(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                       r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3)
+
+E_RKF_3, E_DP_3 = energy(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+                     r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+                     G=G, m1=m1, m2=m2)
+
+t_e1_3, t_e2_3, t_phi_max_RKF_3, t_phi_min_RKF_3, t_phi_max_DP_3, t_phi_min_DP_3, phi_max_DP_3, phi_min_DP_3, phi_max_RKF_3, phi_min_RKF_3, e_DP_3, e_RKF_3, \
+trp_RKF_3, te_RKF_3, rp_RKF_3, e_dot_RKF_3, rp_dot_RKF_3, mean_e_RKF_3, mean_rp_RKF_3, trp_DP_3, te_DP_3, rp_DP_3, e_dot_DP_3, rp_dot_DP_3, mean_e_DP_3, mean_rp_DP_3 = \
+eccentricity(t_1=t_RKF_3, r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+             t_2=t_DP_3, r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+             max_t1=t_RKF_3[-1], max_t2=t_DP_3[-1])
+
+E_dot_DP_3, E_dot_RKF_3, E_dot_GW_DP_3, E_dot_GW_RKF_3 = dEdt(t1=t_DP_3, r1=r_DP_3, E1=E_DP_3, t2=t_RKF_3, r2=r_RKF_3, E2=E_RKF_3, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# Combined plots.
+
+plot_orbital_separation_e(x_RKF_1, y_RKF_1,
+                          x_RKF_2, y_RKF_2,
+                          x_RKF_3, y_RKF_3,
+                          x_DP_1, y_DP_1,
+                          x_DP_2, y_DP_2,
+                          x_DP_3, y_DP_3,
+)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-time_plots(t_e1=t_e1, t_e2=t_e2,
-           t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
-saver.save_last_figure(fig_folder)
+plot_two_bodies_e(x1_RKF_1, y1_RKF_1, x2_RKF_1, y2_RKF_1,
+                  x1_RKF_2, y1_RKF_2, x2_RKF_2, y2_RKF_2,
+                  x1_RKF_3, y1_RKF_3, x2_RKF_3, y2_RKF_3,
+                  x1_DP_1, y1_DP_1, x2_DP_1, y2_DP_1,
+                  x1_DP_2, y1_DP_2, x2_DP_2, y2_DP_2,
+                  x1_DP_3, y1_DP_3, x2_DP_3, y2_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_RKF, e_2=e_DP, v_2=v_DP)
-saver.save_last_figure(fig_folder)
+plot_precessions_e(te_RKF_1, te_DP_1, trp_RKF_1, trp_DP_1,
+                   te_RKF_2, te_DP_2, trp_RKF_2, trp_DP_2,
+                   te_RKF_3, te_DP_3, trp_RKF_3, trp_DP_3,
+                   e_dot_RKF_1, e_dot_DP_1, rp_dot_RKF_1, rp_dot_DP_1,
+                   e_dot_RKF_2, e_dot_DP_2, rp_dot_RKF_2, rp_dot_DP_2,
+                   e_dot_RKF_3, e_dot_DP_3, rp_dot_RKF_3, rp_dot_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
-            t_phi_min_2=t_phi_min_DP, t_phi_max_2=t_phi_max_DP,
-            phi_max_1=phi_max_RKF, phi_min_1=phi_min_RKF,
-            phi_max_2=phi_max_DP, phi_min_2=phi_min_DP)
-saver.save_last_figure(fig_folder)
+time_plots_e(t_e1_1, t_e2_1,
+             t_e1_2, t_e2_2,
+             t_e1_3, t_e2_3,
+             t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1,
+             t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2,
+             t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3,
+             t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1,
+             t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2,
+             t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
-E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
+time_velocity_plots_e(t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1, v_RKF_1,
+                      t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2, v_RKF_2,
+                      t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3, v_RKF_3,
+                      t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1, v_DP_1,
+                      t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2, v_DP_2,
+                      t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3, v_DP_3,
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
-saver.save_last_figure(fig_folder)
+angle_plots_e(t_phi_min_RKF_1, t_phi_max_RKF_1,
+              t_phi_min_RKF_2, t_phi_max_RKF_2,
+              t_phi_min_RKF_3, t_phi_max_RKF_3,
+              t_phi_min_DP_1, t_phi_max_DP_1,
+              t_phi_min_DP_2, t_phi_max_DP_2,
+              t_phi_min_DP_3, t_phi_max_DP_3,
+              phi_max_RKF_1, phi_min_RKF_1,
+              phi_max_RKF_2, phi_min_RKF_2,
+              phi_max_RKF_3, phi_min_RKF_3,
+              phi_max_DP_1, phi_min_DP_1,
+              phi_max_DP_2, phi_min_DP_2,
+              phi_max_DP_3, phi_min_DP_3,
+              lim1=5e-1, lim2=5e-1, lim3=5e-1, lim4=5e-1
+)
+saver.save_last_figure(fig_folder) 
+plt.close()
+
+plot_energy_loss_e(r_DP_1, r_RKF_1, E_dot_DP_1, E_dot_RKF_1,E_dot_GW_DP_1, E_dot_GW_RKF_1,
+                   r_DP_2, r_RKF_2, E_dot_DP_2, E_dot_RKF_2,E_dot_GW_DP_2, E_dot_GW_RKF_2,
+                   r_DP_3, r_RKF_3, E_dot_DP_3, E_dot_RKF_3,E_dot_GW_DP_3, E_dot_GW_RKF_3,
+)
+saver.save_last_figure(fig_folder) 
 plt.close()
 
 # -----------------------------------------------------------------------------------------
 # Solution 04b: e_i=0.2 - M_{GB}=10.0.
 # -----------------------------------------------------------------------------------------
 
+# index = 1395
+# filename1 = "ten_solar_mass/trimmed_history.data"
+# filename2 = "ten_solar_mass/profile61.data"
+
+# star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+#                                                                                  filename2=filename2,
+#                                                                                  index=index,
+#                                                                                  GB=True)
+# plt.close()
+
+# plot_GDF(m=m, T=T, radius=R1)
+# plt.close()
+
+# m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+
+# R2 = R_WD(m2)
+
+# print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
+
+# 1st run.
+
 # e0 = 0.2
-# rp = R1-R2
+# rp = R1 - R2
 # r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
 # vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
-# Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
-# print(f"Gravitational Timescale: {Timescale:.5f} days")
+# alpha = (rp + r0) / 2
+# Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
 
-# max_t = 1000000
-# t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 75 ; sensitivity2 = 60
+# max_t = 100
+# t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 2.4 ; sensitivity2 = 0
+# print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
 
-# t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
-#                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
-#                                                       GB=True)
-# print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
-
-# data_dict = {
-#    "t_RKF": t_RKF,
-#    "r_RKF": r_RKF,
-#    "phi_RKF": phi_RKF,
-#    "vr_RKF": vr_RKF,
-#    "vphi_RKF": vphi_RKF
-# }
-# file_name = "04b - 07.pkl"
-# save_data_to_file(data_dict, folder_name, file_name)
-
-# t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(he_core_radius, 6*R2,
-#                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
-#                                                         GB=True)
-# print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
+# t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1 = RKF_system_4(he_core_radius, 6*R2,
+#                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                        GB=True)
 
 # data_dict = {
-#    "t_DP": t_DP,
-#    "r_DP": r_DP,
-#    "phi_DP": phi_DP,
-#    "vr_DP": vr_DP,
-#    "vphi_DP": vphi_DP
+#     "t_RKF": t_RKF_1,
+#     "r_RKF": r_RKF_1,
+#     "phi_RKF": phi_RKF_1,
+#     "vr_RKF": vr_RKF_1,
+#     "vphi_RKF": vphi_RKF_1
 # }
-# file_name = "04b - 08.pkl"
+# file_name = "04a - 19.pkl"
 # save_data_to_file(data_dict, folder_name, file_name)
 
-# x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
-# get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-#                     r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+# t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+#                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                          GB=True)
+# print(f"Orbital evolution lasted for t = {t_DP_1[-1]:.5F} days.")
+
+# data_dict = {
+#     "t_DP": t_DP_1,
+#     "r_DP": r_DP_1,
+#     "phi_DP": phi_DP_1,
+#     "vr_DP": vr_DP_1,
+#     "vphi_DP": vphi_DP_1
+# }
+# file_name = "04a - 20.pkl"
+# save_data_to_file(data_dict, folder_name, file_name)
+
+# x_RKF_1, y_RKF_1, x_DP_1, y_DP_1, x1_RKF_1, x2_RKF_1, y1_RKF_1, y2_RKF_1, x1_DP_1, x2_DP_1, y1_DP_1, y2_DP_1 = \
+# get_x_y_coordinates(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+#                     r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
 #                     m1=m1, m2=m2)
 
-# v_RKF, v_DP = velocity(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-#                       r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP)
+# v_RKF_1, v_DP_1 = velocity(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+#                        r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1)
 
-# plot_orbital_separation(x_1=x_RKF, y_1=y_RKF,
-#                        x_2=x_DP, y_2=y_DP)
-# saver.save_last_figure(fig_folder)
-# plt.close()
-
-# plot_two_bodies(x1_1=x1_RKF, y1_1=y1_RKF, x2_1=x2_RKF, y2_1=y2_RKF,
-#                x1_2=x1_DP, y1_2=y1_DP, x2_2=x2_DP, y2_2=y2_DP)
-# saver.save_last_figure(fig_folder)
-# plt.close()
-
-# E_RKF, E_DP = energy(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-#                      r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
+# E_RKF_1, E_DP_1 = energy(r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+#                      r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
 #                      G=G, m1=m1, m2=m2)
 
-# t_e1, t_e2, t_phi_max_RKF, t_phi_min_RKF, t_phi_max_DP, t_phi_min_DP, phi_max_DP, phi_min_DP, phi_max_RKF, phi_min_RKF, e_DP, e_RKF, \
-# trp_RKF, te_RKF, rp_RKF, e_dot_RKF, rp_dot_RKF, mean_e_RKF, mean_rp_RKF, trp_DP, te_DP, rp_DP, e_dot_DP, rp_dot_DP, mean_e_DP, mean_rp_DP = \
-# eccentricity(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
-#              t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP,
-#              max_t1=t_RKF[-1], max_t2=t_DP[-1])
+# t_e1_1, t_e2_1, t_phi_max_RKF_1, t_phi_min_RKF_1, t_phi_max_DP_1, t_phi_min_DP_1, phi_max_DP_1, phi_min_DP_1, phi_max_RKF_1, phi_min_RKF_1, e_DP_1, e_RKF_1, \
+# trp_RKF_1, te_RKF_1, rp_RKF_1, e_dot_RKF_1, rp_dot_RKF_1, mean_e_RKF_1, mean_rp_RKF_1, trp_DP_1, te_DP_1, rp_DP_1, e_dot_DP_1, rp_dot_DP_1, mean_e_DP_1, mean_rp_DP_1 = \
+# eccentricity(t_1=t_RKF_1, r_1=r_RKF_1, phi_1=phi_RKF_1, vr_1=vr_RKF_1, vphi_1=vphi_RKF_1,
+#              t_2=t_DP_1, r_2=r_DP_1, phi_2=phi_DP_1, vr_2=vr_DP_1, vphi_2=vphi_DP_1,
+#              max_t1=t_RKF_1[-1], max_t2=t_DP_1[-1])
 
-# plot_precessions(te_1=te_RKF, te_2=te_DP, trp_1=trp_RKF, trp_2=trp_DP,
-#                  e_dot_1=e_dot_RKF, e_dot_2=e_dot_DP, rp_dot_1=rp_dot_RKF, rp_dot_2=rp_dot_DP)
+# E_dot_DP_1, E_dot_RKF_1, E_dot_GW_DP_1, E_dot_GW_RKF_1 = dEdt(t1=t_DP_1, r1=r_DP_1, E1=E_DP_1, t2=t_RKF_1, r2=r_RKF_1, E2=E_RKF_1, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 2nd run.
+
+# e0 = 0.1
+# dt = (e0 - e_DP_1[-1]) / mean_e_DP_1
+# print(f"Evaluating the orbit after t = {dt} days...")
+# rp = rp_DP_1[-1] + mean_rp_DP_1 * dt
+# r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+# vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+# alpha = (rp + r0) / 2
+# Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+# print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+# max_t = 100
+# t0 = t_DP_1[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-3 ; sensitivity1 = 2.4 ; sensitivity2 = 0
+# print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+# t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2 = RKF_system_4(he_core_radius, 6*R2,
+#                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                        GB=True)
+
+# data_dict = {
+#     "t_RKF": t_RKF_2,
+#     "r_RKF": r_RKF_2,
+#     "phi_RKF": phi_RKF_2,
+#     "vr_RKF": vr_RKF_2,
+#     "vphi_RKF": vphi_RKF_2
+# }
+# file_name = "04a - 21.pkl"
+# save_data_to_file(data_dict, folder_name, file_name)
+
+# t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+#                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                          BG=True)
+
+# data_dict = {
+#     "t_DP": t_DP_2,
+#     "r_DP": r_DP_2,
+#     "phi_DP": phi_DP_2,
+#     "vr_DP": vr_DP_2,
+#     "vphi_DP": vphi_DP_2
+# }
+# file_name = "04a - 22.pkl"
+# save_data_to_file(data_dict, folder_name, file_name)
+
+# x_RKF_2, y_RKF_2, x_DP_2, y_DP_2, x1_RKF_2, x2_RKF_2, y1_RKF_2, y2_RKF_2, x1_DP_2, x2_DP_2, y1_DP_2, y2_DP_2 = \
+# get_x_y_coordinates(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+#                     r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+#                     m1=m1, m2=m2)
+
+# v_RKF_2, v_DP_2 = velocity(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+#                        r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2)
+
+# E_RKF_2, E_DP_2 = energy(r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+#                      r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+#                      G=G, m1=m1, m2=m2)
+
+# t_e1_2, t_e2_2, t_phi_max_RKF_2, t_phi_min_RKF_2, t_phi_max_DP_2, t_phi_min_DP_2, phi_max_DP_2, phi_min_DP_2, phi_max_RKF_2, phi_min_RKF_2, e_DP_2, e_RKF_2, \
+# trp_RKF_2, te_RKF_2, rp_RKF_2, e_dot_RKF_2, rp_dot_RKF_2, mean_e_RKF_2, mean_rp_RKF_2, trp_DP_2, te_DP_2, rp_DP_2, e_dot_DP_2, rp_dot_DP_2, mean_e_DP_2, mean_rp_DP_2 = \
+# eccentricity(t_1=t_RKF_2, r_1=r_RKF_2, phi_1=phi_RKF_2, vr_1=vr_RKF_2, vphi_1=vphi_RKF_2,
+#              t_2=t_DP_2, r_2=r_DP_2, phi_2=phi_DP_2, vr_2=vr_DP_2, vphi_2=vphi_DP_2,
+#              max_t1=t_RKF_2[-1], max_t2=t_DP_2[-1])
+
+# E_dot_DP_2, E_dot_RKF_2, E_dot_GW_DP_2, E_dot_GW_RKF_2 = dEdt(t1=t_DP_2, r1=r_DP_2, E1=E_DP_2, t2=t_RKF_2, r2=r_RKF_2, E2=E_RKF_2, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# 3rd run.
+
+# e0 = 0.05
+# dt = (e0 - e_DP_2[-1]) / mean_e_DP_2
+# print(f"Evaluating the orbit after t = {dt} days...")
+# rp = rp_DP_2[-1] + mean_rp_DP_2 * dt
+# r0 = ((1+e0)/(1-e0))*rp ; phi0 = 0
+# vr0 = 0 ; vphi0 = np.sqrt((G*M/(r0**3))*(1-e0))
+# alpha = (rp + r0) / 2
+# Timescale = 2*np.pi*np.sqrt((alpha**3)/mu)
+# print(f"Gravitational Timescale: {Timescale:.5f} days")
+
+# max_t = 100000
+# t0 = t_DP_2[-1] + dt ; tf = t0 + max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.4 ; sensitivity2 = 0.5
+# print(f"Orbit starts at t = {t0} days and ends at t = {tf} days.")
+
+# t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3 = RKF_system_4(he_core_radius, 6*R2,
+#                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                        GB=True)
+# print(f"Orbital evolution lasted for t = {(t_RKF_3[-1] - t0):.5F} days.")
+# print(f"Full orbital evolution should approximately last for t = {t_RKF_3[-1]:.5F} days.")
+
+# data_dict = {
+#     "t_RKF": t_RKF_3,
+#     "r_RKF": r_RKF_3,
+#     "phi_RKF": phi_RKF_3,
+#     "vr_RKF": vr_RKF_3,
+#     "vphi_RKF": vphi_RKF_3
+# }
+# file_name = "04a - 23.pkl"
+# save_data_to_file(data_dict, folder_name, file_name)
+
+# t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3 = Dormand_Prince_system_4(he_core_radius, 6*R2,
+#                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
+#                                                          GB=True)
+# print(f"Orbital evolution lasted for t = {(t_DP_3[-1] - t0):.5F} days.")
+# print(f"Full orbital evolution should approximately last for t = {t_DP_3[-1]:.5F} days.")
+
+# data_dict = {
+#     "t_DP": t_DP_3,
+#     "r_DP": r_DP_3,
+#     "phi_DP": phi_DP_3,
+#     "vr_DP": vr_DP_3,
+#     "vphi_DP": vphi_DP_3
+# }
+# file_name = "04a - 24.pkl"
+# save_data_to_file(data_dict, folder_name, file_name)
+
+# x_RKF_3, y_RKF_3, x_DP_3, y_DP_3, x1_RKF_3, x2_RKF_3, y1_RKF_3, y2_RKF_3, x1_DP_3, x2_DP_3, y1_DP_3, y2_DP_3 = \
+# get_x_y_coordinates(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+#                     r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+#                     m1=m1, m2=m2)
+
+# v_RKF_3, v_DP_3 = velocity(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+#                        r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3)
+
+# E_RKF_3, E_DP_3 = energy(r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+#                      r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+#                      G=G, m1=m1, m2=m2)
+
+# t_e1_3, t_e2_3, t_phi_max_RKF_3, t_phi_min_RKF_3, t_phi_max_DP_3, t_phi_min_DP_3, phi_max_DP_3, phi_min_DP_3, phi_max_RKF_3, phi_min_RKF_3, e_DP_3, e_RKF_3, \
+# trp_RKF_3, te_RKF_3, rp_RKF_3, e_dot_RKF_3, rp_dot_RKF_3, mean_e_RKF_3, mean_rp_RKF_3, trp_DP_3, te_DP_3, rp_DP_3, e_dot_DP_3, rp_dot_DP_3, mean_e_DP_3, mean_rp_DP_3 = \
+# eccentricity(t_1=t_RKF_3, r_1=r_RKF_3, phi_1=phi_RKF_3, vr_1=vr_RKF_3, vphi_1=vphi_RKF_3,
+#              t_2=t_DP_3, r_2=r_DP_3, phi_2=phi_DP_3, vr_2=vr_DP_3, vphi_2=vphi_DP_3,
+#              max_t1=t_RKF_3[-1], max_t2=t_DP_3[-1])
+
+# E_dot_DP_3, E_dot_RKF_3, E_dot_GW_DP_3, E_dot_GW_RKF_3 = dEdt(t1=t_DP_3, r1=r_DP_3, E1=E_DP_3, t2=t_RKF_3, r2=r_RKF_3, E2=E_RKF_3, m=m, Mwd=m2, MMS=m1, RMS=R1)
+
+# # Combined plots.
+
+# plot_orbital_separation_e(x_RKF_1, y_RKF_1,
+#                           x_RKF_2, y_RKF_2,
+#                           x_RKF_3, y_RKF_3,
+#                           x_DP_1, y_DP_1,
+#                           x_DP_2, y_DP_2,
+#                           x_DP_3, y_DP_3,
+# )
 # saver.save_last_figure(fig_folder) 
 # plt.close()
 
-# time_plots(t_e1=t_e1, t_e2=t_e2,
-#           t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-#           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
-# saver.save_last_figure(fig_folder)
-# plt.close()
-
-# time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-#                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
+# plot_two_bodies_e(x1_RKF_1, y1_RKF_1, x2_RKF_1, y2_RKF_1,
+#                   x1_RKF_2, y1_RKF_2, x2_RKF_2, y2_RKF_2,
+#                   x1_RKF_3, y1_RKF_3, x2_RKF_3, y2_RKF_3,
+#                   x1_DP_1, y1_DP_1, x2_DP_1, y2_DP_1,
+#                   x1_DP_2, y1_DP_2, x2_DP_2, y2_DP_2,
+#                   x1_DP_3, y1_DP_3, x2_DP_3, y2_DP_3,
+# )
 # saver.save_last_figure(fig_folder) 
 # plt.close()
 
-# angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
-#            t_phi_min_2=t_phi_min_DP, t_phi_max_2=t_phi_max_DP,
-#            phi_max_1=phi_max_RKF, phi_min_1=phi_min_RKF,
-#            phi_max_2=phi_max_DP, phi_min_2=phi_min_DP)
-# saver.save_last_figure(fig_folder) 
-# plt.close() 
-
-# E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
-
-# plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+# plot_precessions_e(te_RKF_1, te_DP_1, trp_RKF_1, trp_DP_1,
+#                    te_RKF_2, te_DP_2, trp_RKF_2, trp_DP_2,
+#                    te_RKF_3, te_DP_3, trp_RKF_3, trp_DP_3,
+#                    e_dot_RKF_1, e_dot_DP_1, rp_dot_RKF_1, rp_dot_DP_1,
+#                    e_dot_RKF_2, e_dot_DP_2, rp_dot_RKF_2, rp_dot_DP_2,
+#                    e_dot_RKF_3, e_dot_DP_3, rp_dot_RKF_3, rp_dot_DP_3,
+# )
 # saver.save_last_figure(fig_folder) 
 # plt.close()
+
+# time_plots_e(t_e1_1, t_e2_1,
+#              t_e1_2, t_e2_2,
+#              t_e1_3, t_e2_3,
+#              t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1,
+#              t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2,
+#              t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3,
+#              t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1,
+#              t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2,
+#              t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3,
+# )
+# saver.save_last_figure(fig_folder) 
+# plt.close()
+
+# time_velocity_plots_e(t_RKF_1, r_RKF_1, phi_RKF_1, vr_RKF_1, vphi_RKF_1, E_RKF_1, e_RKF_1, v_RKF_1,
+#                       t_RKF_2, r_RKF_2, phi_RKF_2, vr_RKF_2, vphi_RKF_2, E_RKF_2, e_RKF_2, v_RKF_2,
+#                       t_RKF_3, r_RKF_3, phi_RKF_3, vr_RKF_3, vphi_RKF_3, E_RKF_3, e_RKF_3, v_RKF_3,
+#                       t_DP_1, r_DP_1, phi_DP_1, vr_DP_1, vphi_DP_1, E_DP_1, e_DP_1, v_DP_1,
+#                       t_DP_2, r_DP_2, phi_DP_2, vr_DP_2, vphi_DP_2, E_DP_2, e_DP_2, v_DP_2,
+#                       t_DP_3, r_DP_3, phi_DP_3, vr_DP_3, vphi_DP_3, E_DP_3, e_DP_3, v_DP_3,
+# )
+# saver.save_last_figure(fig_folder) 
+# plt.close()
+
+# angle_plots_e(t_phi_min_RKF_1, t_phi_max_RKF_1,
+#               t_phi_min_RKF_2, t_phi_max_RKF_2,
+#               t_phi_min_RKF_3, t_phi_max_RKF_3,
+#               t_phi_min_DP_1, t_phi_max_DP_1,
+#               t_phi_min_DP_2, t_phi_max_DP_2,
+#               t_phi_min_DP_3, t_phi_max_DP_3,
+#               phi_max_RKF_1, phi_min_RKF_1,
+#               phi_max_RKF_2, phi_min_RKF_2,
+#               phi_max_RKF_3, phi_min_RKF_3,
+#               phi_max_DP_1, phi_min_DP_1,
+#               phi_max_DP_2, phi_min_DP_2,
+#               phi_max_DP_3, phi_min_DP_3,
+#               lim1=5e-1, lim2=5e-1, lim3=5e-1, lim4=5e-1
+# )
+# saver.save_last_figure(fig_folder) 
+# plt.close()
+
+# plot_energy_loss_e(r_DP_1, r_RKF_1, E_dot_DP_1, E_dot_RKF_1,E_dot_GW_DP_1, E_dot_GW_RKF_1,
+#                    r_DP_2, r_RKF_2, E_dot_DP_2, E_dot_RKF_2,E_dot_GW_DP_2, E_dot_GW_RKF_2,
+#                    r_DP_3, r_RKF_3, E_dot_DP_3, E_dot_RKF_3,E_dot_GW_DP_3, E_dot_GW_RKF_3,
+# )
+# saver.save_last_figure(fig_folder) 
+# plt.close()
+
+save_terminal_output_to_file(folder_path=folder_name)
 
 # -----------------------------------------------------------------------------------------
 # End of code.
