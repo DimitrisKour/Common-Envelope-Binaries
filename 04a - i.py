@@ -127,7 +127,7 @@ index = 299
 filename1 = "one_solar_mass/trimmed_history.data"
 filename2 = "one_solar_mass/profile9.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index)
 plt.close()
@@ -346,7 +346,7 @@ index = 249
 filename1 = "three_solar_mass/trimmed_history.data"
 filename2 = "three_solar_mass/profile6.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index)
 plt.close()
@@ -465,7 +465,7 @@ index = 249
 filename1 = "five_solar_mass/trimmed_history.data"
 filename2 = "five_solar_mass/profile6.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index)
 plt.close()
@@ -584,7 +584,7 @@ index = 274
 filename1 = "ten_solar_mass/trimmed_history.data"
 filename2 = "ten_solar_mass/profile13.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index)
 plt.close()

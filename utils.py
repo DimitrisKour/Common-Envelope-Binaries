@@ -694,16 +694,14 @@ def time_plots(t_e1, t_e2,
     ax = axs[0][0]
     ax.plot(t_2, (E_2-E_2[0])/E_2[0], color = "black", label="DP method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
-    ax.set_yscale("log")
-    ax.legend(loc="best", frameon=False, handlelength=0)
-    ax.set_xscale("log") 
+    ax.set_xscale("log") ; ax.set_yscale("symlog")
+    ax.legend(loc="best", frameon=False, handlelength=0) 
     
     ax = axs[1][0]
     ax.plot(t_1, (E_1-E_1[0])/E_1[0], color = "black", label="RKF method",  linewidth=1.6)
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
-    ax.set_yscale("log")
-    ax.legend(loc="best", frameon=False, handlelength=0)
-    ax.set_xscale("log") 
+    ax.set_xscale("log") ; ax.set_yscale("symlog")
+    ax.legend(loc="best", frameon=False, handlelength=0) 
     
     ax = axs[0][1]
     ax.plot(t_e2, e_2, color="black", linewidth=1.6)
@@ -865,19 +863,19 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, M
     
     ax = axs[0][0]
     ax.plot(t1, np.where(r1 < RMS, G*((m(r1) + Mwd)/(r1**2)), G*(MMS + Mwd)/(r1**2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
     
     ax = axs[0][1]
     ax.plot(t1, np.abs(F(r1, phi1, vr1, vphi1)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [M_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
             
     ax = axs[1][0]
     ax.plot(t2, np.where(r2 < RMS, G*((m(r2) + Mwd)/(r2**2)), G*(MMS + Mwd)/(r2**2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
     
     ax = axs[1][1]
     ax.plot(t2, np.abs(F(r2, phi2, vr2, vphi2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{RKF}\quad [M_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
 
 def plot_F(R1, R2, F, type):
     
@@ -891,9 +889,22 @@ def plot_F(R1, R2, F, type):
     r_ = np.linspace(2 * R2, R1, 1000)
     ax.plot(r_, F(r_), color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$")
-    ax.set_ylabel(fr"$F_{{{type}}}\quad [M_{{\odot}}\cdot R_{{\odot}}\cdot days^{{-2}}]$")
+    ax.set_ylabel(fr"$F_{{{type}}}\quad [R_{{\odot}}\cdot days^{{-2}}]$")
     ax.set_yscale("log")
-
+    
+def plot_E_dot_num(t1, t2, dEdt1, dEdt2):
+    
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(t1, dEdt1, color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_yscale("symlog")
+    
+    ax = axs[1]
+    ax.plot(t2, dEdt2, color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_yscale("symlog")
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.
 # ----------------------------------------------------------------------------

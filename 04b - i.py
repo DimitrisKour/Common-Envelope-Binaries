@@ -127,7 +127,7 @@ index = 799
 filename1 = "one_solar_mass/trimmed_history.data"
 filename2 = "one_solar_mass/profile20.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index,
                                                                                   GB=True)
@@ -249,7 +249,7 @@ index = 7764
 filename1 = "three_solar_mass/trimmed_history.data"
 filename2 = "three_solar_mass/profile160.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index,
                                                                                   GB=True)
@@ -371,7 +371,7 @@ index = 3565
 filename1 = "five_solar_mass/trimmed_history.data"
 filename2 = "five_solar_mass/profile75.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
                                                                                   index=index,
                                                                                   GB=True)
@@ -493,7 +493,7 @@ plt.close()
 # filename1 = "ten_solar_mass/trimmed_history.data"
 # filename2 = "ten_solar_mass/profile61.data"
 
-# star_age, m1, R1, he_core_mass, he_core_radius, m, rho, T, P = internal_structure(filename1=filename1,
+# star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
 #                                                                                  filename2=filename2,
 #                                                                                  index=index,
 #                                                                                  GB=True)

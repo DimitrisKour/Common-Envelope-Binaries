@@ -1,0 +1,68 @@
+"""
+Contains all necessary utilities and plotting functions for the computation of tidal interactions. 
+"""
+from utils import *
+from internal_structure import *
+
+def k2(n):
+    """
+    Calculates the tidal love number of degree l=2 according to the work: 
+    https://arxiv.org/abs/1709.02469
+    """
+    
+    a1 = 6 
+    a2 = 0.0701474990944
+    a3 = -0.292565896945
+    a4 = 0.0269208110373
+    a5 = 411.691249849
+    a6 = 17.6102741235
+    
+    return ((5 - n)**3) * (a1 + n*a2 + (n**2)*a3 + (n**3)*a4) / (1000 + n*a5 + (n**2)*a6)
+
+def F_tidal(t, r, phi, vr, vphi, m, Mwd, MMS, RMS, n=1.5):
+    
+    """
+    Calculates an array F_tidal(t) based on the norm of the tidal force. Built for plotting reasons.
+    """
+    f_r = np.zeros_like(r)
+    f_phi = np.zeros_like(r)
+
+    r_more_than_RMS = r > RMS
+    r_less_than_RMS = ~r_more_than_RMS
+    
+    lambda_1 = 2 * k2(n)
+    
+    if np.any(r_more_than_RMS):
+        r_masked = r[r_more_than_RMS]
+        phi_masked = phi[r_more_than_RMS]
+        f_r[r_more_than_RMS] = 6 * lambda_1 * G * Mwd * (RMS ** 5) * (r_masked ** -7) * 0.5 * ((3 * np.cos(phi_masked)**2) - 1)
+        f_phi[r_more_than_RMS] = 1.5 * lambda_1 * G * Mwd * RMS ** 5 * r_masked ** -7 * np.sin(2 * phi_masked)
+
+    if np.any(r_less_than_RMS):
+        r_masked = r[r_less_than_RMS]
+        phi_masked = phi[r_less_than_RMS]
+        f_r[r_less_than_RMS] = lambda_1 * G * Mwd * (r_masked** -2) * 0.5 * ((3 * np.cos(phi_masked)**2) - 1)
+        f_phi[r_less_than_RMS] = 1.5 * lambda_1 * G * Mwd * (r_masked ** -2) * np.sin(2*phi_masked)
+
+    norm_F = np.sqrt(f_r ** 2 + f_phi ** 2)
+
+    return norm_F
+    
+def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m, Mwd, MMS, RMS, n=1.5):
+    
+    """
+    Plots the norm of the gravitational attraction force and the GDF coefficient F.
+    """
+    
+    r1 = np.array(r1) ;  phi1 = np.array(phi1) ; vr1 = np.array(vr1) ; vphi1 = np.array(vphi1)
+    r2 = np.array(r2) ;  phi2 = np.array(phi2) ; vr2 = np.array(vr2) ; vphi2 = np.array(vphi2)
+    
+    fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
+    
+    ax = axs[0]
+    ax.plot(t1, F_tidal(t1, r1, phi1, vr1, vphi1, m, Mwd, MMS, RMS, n=1.5), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{tidal}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    
+    ax = axs[1]
+    ax.plot(t2, F_tidal(t2, r2, phi2, vr2, vphi2, m, Mwd, MMS, RMS, n=1.5), color="black")
+    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{tidal}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")

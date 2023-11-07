@@ -89,12 +89,24 @@ def data_profiles(filename):
     return data_from_profiles
 
 def interpolations(data_from_profiles):
+    """
+    Interpolate data_from_profiles to create the profile functions m(r), dmdr(r), rho(r), T(r), and P(r).
 
-    # Interpolate so as to create the profile functions m(r), rho(r), T(r).
-    
+    Returns:
+    m (callable): Function representing mass as a function of radius.
+    dmdr (callable): Function representing the derivative of mass with respect to radius.
+    rho (callable): Function representing density as a function of radius.
+    T (callable): Function representing temperature as a function of radius.
+    P (callable): Function representing pressure as a function of radius.
+    """
+
     def m(r):
         temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["mass"])
         return temp(r)
+
+    def dmdr(r):
+        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["mass"])
+        return temp.derivative()(r)
 
     def rho(r):
         temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["density"])
@@ -108,7 +120,7 @@ def interpolations(data_from_profiles):
         temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["pressure"])
         return temp(r)
     
-    return m, rho, T, P
+    return m, dmdr, rho, T, P
 
 # ----------------------------------------------------------------------------
 # Define some plotting functions related to stellar structure.
@@ -181,7 +193,7 @@ def internal_structure(filename1, filename2, index, GB=False):
     star_age, star_mass, radius, he_core_mass, he_core_radius = hist_data(filename1, index)
     
     data_from_profiles = data_profiles(filename2)
-    m, rho, T, P = interpolations(data_from_profiles=data_from_profiles)
+    m, dmdr, rho, T, P = interpolations(data_from_profiles=data_from_profiles)
     plot_internal_structure(m=m, rho=rho, T=T, P=P, data_from_profiles=data_from_profiles, GB=GB)
     
-    return star_age, star_mass, radius, he_core_mass, he_core_radius, m, rho, T, P  
+    return star_age, star_mass, radius, he_core_mass, he_core_radius, m, dmdr, rho, T, P  
