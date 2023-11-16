@@ -3,7 +3,7 @@ from utils import *
 
 # Necessary initializations to save figures automatically.
 saver = FigureSaver()
-fig_folder = "04b" # Name of folder where figures are stored.
+fig_folder = "04b-Results" # Name of folder where figures are stored.
 
 # -----------------------------------------------------------------------------------------
 # Some hard coded utility functions.
@@ -117,7 +117,7 @@ def F_GDF(r):
     return result
 
 # Folder to save orbit coordinates.
-folder_name = "04b - Results"
+folder_name = "04b-Results"
 
 # -----------------------------------------------------------------------------------------
 # Solution 01a: Initial conditions for circular Keplerian orbit - M_{GB}=1.0.
