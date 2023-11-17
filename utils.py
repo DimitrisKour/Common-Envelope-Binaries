@@ -509,16 +509,19 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
     if len(min_indices_1) > 0:
         trp_1 = t_1[min_indices_1]
         rp_1 = r_1[min_indices_1]
+    else:
+        trp_1 = np.array([0])
+        rp_1 = np.array([0])
 
-        if len(e_1) > 1 and len(te_1) > 1:
-            e_dot_1 = np.gradient(e_1, te_1)
-        else:
-            e_dot_1 = np.array([0])
+    if len(e_1) > 1 and len(te_1) > 1:
+        e_dot_1 = np.gradient(e_1, te_1)
+    else:
+        e_dot_1 = np.array([0])
 
-        if len(rp_1) > 1 and len(trp_1) > 1:
-            rp_dot_1 = np.gradient(rp_1, trp_1)
-        else:
-            rp_dot_1 = np.array([0])
+    if len(rp_1) > 1 and len(trp_1) > 1:
+        rp_dot_1 = np.gradient(rp_1, trp_1)
+    else:
+        rp_dot_1 = np.array([0])
 
     mean_rp_1 = np.mean(rp_dot_1)
     mean_e_1 = np.mean(e_dot_1)
@@ -527,13 +530,18 @@ def eccentricity(t_1, r_1, phi_1, vr_1, vphi_1,
     if len(min_indices_2) > 0:
         trp_2 = t_2[min_indices_2]
         rp_2 = r_2[min_indices_2]
+    else:
+        trp_2 = np.array([0])
+        rp_2 = np.array([0])
 
-        if len(e_2) > 1 and len(te_2) > 1:
-            e_dot_2 = np.gradient(e_2, te_2)
-        else:
-            e_dot_2 = np.array([0])
-        if len(rp_2) > 1 and len(trp_2) > 1:
-            rp_dot_2 = np.gradient(rp_2, trp_2)
+    if len(e_2) > 1 and len(te_2) > 1:
+        e_dot_2 = np.gradient(e_2, te_2)
+    else:
+        e_dot_2 = np.array([0])
+    if len(rp_2) > 1 and len(trp_2) > 1:
+        rp_dot_2 = np.gradient(rp_2, trp_2)
+    else:
+        rp_dot_2 = np.array([0])
 
     mean_rp_2 = np.mean(rp_dot_2)
     mean_e_2 = np.mean(e_dot_2)
