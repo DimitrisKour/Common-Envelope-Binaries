@@ -122,6 +122,36 @@ def interpolations(data_from_profiles):
     
     return m, dmdr, rho, T, P
 
+def compute_cs(R, rho, P):
+    """
+    Compute the sound speed as a function of radius.
+
+    Parameters:
+    - R: Maximum radius for computation
+    - rho: Interpolating function for density as a function of radius
+    - P: Interpolating function for pressure as a function of radius
+
+    Returns:
+    - cs_interpolator: Interpolating function for the sound speed as a function of radius
+    """
+
+    r = np.linspace(1e-5, R, int(1e4))
+
+    # Compute the gradients of P and rho with respect to r
+    dP_dr = np.gradient(P(r), r)
+    drho_dr = np.gradient(rho(r), r)
+
+    # Compute the sound speed squared
+    cs_squared = np.abs(dP_dr / drho_dr)
+
+    # Take the square root to get the sound speed
+    cs = np.sqrt(cs_squared)
+
+    # Create an interpolating function for cs
+    cs_interpolator = PchipInterpolator(r, cs)
+
+    return cs_interpolator
+
 # ----------------------------------------------------------------------------
 # Define some plotting functions related to stellar structure.
 # ----------------------------------------------------------------------------
@@ -167,22 +197,20 @@ def plot_drag(rho, T, P, radius):
     ax.plot(r, eta(r), color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\eta\quad [M_{\odot}\cdot R_{\odot}^{-1}\cdot days^{-1}]$")
     
-def plot_GDF(m, T, radius):
+def plot_GDF(m, T, rho, P, R):
     mpl.rcParams.update(rcparams)
     
-    def sound_speed(r):
-        gamma = 5/3
-        return np.sqrt(gamma*k_B*T(r)/m_p)
+    cs = compute_cs(R, rho, P)
 
     def Mach_number(r):
-        return np.sqrt(G*m(r)/r) / sound_speed(r)
+        return np.sqrt(G*m(r)/r) / cs(r)
     
-    r = np.linspace(1e-5, radius, 1000)
+    r = np.linspace(1e-5, R, 1000)
     
     fig, axs = plt.subplots(1, 2, figsize=(10, 5), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(r, sound_speed(r), color="black")
+    ax.plot(r, cs(r), color="black")
     ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$c_{s}\quad [R_{\odot}\cdot days^{-1}]$")
     
     ax = axs[1]

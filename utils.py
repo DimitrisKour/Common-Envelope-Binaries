@@ -857,18 +857,22 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, M
     ax = axs[0][0]
     ax.plot(t1, np.where(r1 < RMS, G*((m(r1) + Mwd)/(r1**2)), G*(MMS + Mwd)/(r1**2)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_yscale("log")
     
     ax = axs[0][1]
     ax.plot(t1, np.abs(F(r1, phi1, vr1, vphi1)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_yscale("log")
             
     ax = axs[1][0]
     ax.plot(t2, np.where(r2 < RMS, G*((m(r2) + Mwd)/(r2**2)), G*(MMS + Mwd)/(r2**2)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_yscale("log")
     
     ax = axs[1][1]
     ax.plot(t2, np.abs(F(r2, phi2, vr2, vphi2)), color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_yscale("log")
 
 def plot_F(R1, R2, F, type):
     

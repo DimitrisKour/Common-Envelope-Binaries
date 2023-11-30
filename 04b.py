@@ -133,7 +133,9 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   GB=True)
 plt.close()
 
-plot_GDF(m=m, T=T, radius=R1)
+cs = compute_cs(R=R1, rho=rho, P=P)
+
+plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
 
 m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
@@ -241,6 +243,12 @@ plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot
 saver.save_last_figure(fig_folder)
 plt.close()
 
+plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
+            t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
+            F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
+saver.save_last_figure(fig_folder)
+plt.close() 
+
 # -----------------------------------------------------------------------------------------
 # Solution 02a: Initial conditions for circular Keplerian orbit - M_{GB}=3.0.
 # -----------------------------------------------------------------------------------------
@@ -255,7 +263,9 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   GB=True)
 plt.close()
 
-plot_GDF(m=m, T=T, radius=R1)
+cs = compute_cs(R=R1, rho=rho, P=P)
+
+plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
 
 m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
@@ -363,6 +373,12 @@ plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot
 saver.save_last_figure(fig_folder)
 plt.close()
 
+plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
+            t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
+            F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
+saver.save_last_figure(fig_folder)
+plt.close() 
+
 # -----------------------------------------------------------------------------------------
 # Solution 03a: Initial conditions for circular Keplerian orbit - M_{GB}=5.0.
 # -----------------------------------------------------------------------------------------
@@ -377,7 +393,9 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   GB=True)
 plt.close()
 
-plot_GDF(m=m, T=T, radius=R1)
+cs = compute_cs(R=R1, rho=rho, P=P)
+
+plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
 
 m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
@@ -485,6 +503,12 @@ plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot
 saver.save_last_figure(fig_folder)
 plt.close()
 
+plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
+            t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
+            F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
+saver.save_last_figure(fig_folder)
+plt.close() 
+
 # -----------------------------------------------------------------------------------------
 # Solution 04a: Initial conditions for circular Keplerian orbit - M_{GB}=10.0.
 # -----------------------------------------------------------------------------------------
@@ -499,7 +523,9 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                  GB=True)
 plt.close()
 
-plot_GDF(m=m, T=T, radius=R1)
+cs = compute_cs(R=R1, rho=rho, P=P)
+
+plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
 
 m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
@@ -607,6 +633,12 @@ E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP,
 plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
 saver.save_last_figure(fig_folder)
 plt.close()
+
+plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
+            t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
+            F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
+saver.save_last_figure(fig_folder)
+plt.close() 
 
 save_terminal_output_to_file(folder_path=folder_name)
 
