@@ -12,7 +12,7 @@ from utils import *
 def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     
     # d will be given in kpc, but the orbits are calculated in R_{\odot}.
-    kpc_to_Rsun = 4.435 * 1e7
+    kpc_to_Rsun = 4.435 * 1e10
     d *= kpc_to_Rsun
     
     # Turn all inputs into numpy arrays, except for m1, because an interpolated function is passed in.
@@ -107,21 +107,21 @@ def plot_hf(f, hpf, hxf, method):
     Plots the waveforms h_{+,x}(f) against frequency.
     """
     # f in mHz.
-    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_mHz, hpf, color="black", label=method+" method")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hpf, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_mHz, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hxf, color="black")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log")
     ax.grid(False)
     
@@ -130,21 +130,21 @@ def plot_hf_loglog(f, hpf, hxf, method):
     Plots the waveforms h_{+,x}(f) against frequency.
     """
     # f in mHz.
-    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_mHz, hpf, color="black", label=method+" method")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hpf, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_mHz, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hxf, color="black")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)
     
