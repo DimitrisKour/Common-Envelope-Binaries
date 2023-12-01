@@ -132,7 +132,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   index=index)
 plt.close()
 
-cs = compute_cs(R=R1, rho=rho, P=P)
+cs = lambda r, T=T: compute_cs(r, T=T)
 
 plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
@@ -365,7 +365,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   index=index)
 plt.close()
 
-cs = compute_cs(R=R1, rho=rho, P=P)
+cs = lambda r, T=T: compute_cs(r, T=T)
 
 plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
@@ -492,7 +492,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   index=index)
 plt.close()
 
-cs = compute_cs(R=R1, rho=rho, P=P)
+cs = lambda r, T=T: compute_cs(r, T=T)
 
 plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()
@@ -619,7 +619,7 @@ star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_st
                                                                                   index=index)
 plt.close()
 
-cs = compute_cs(R=R1, rho=rho, P=P)
+cs = lambda r, T=T: compute_cs(r, T=T)
 
 plot_GDF(m=m, T=T, rho=rho, P=P, R=R1)
 plt.close()

@@ -122,35 +122,39 @@ def interpolations(data_from_profiles):
     
     return m, dmdr, rho, T, P
 
-def compute_cs(R, rho, P):
-    """
-    Compute the sound speed as a function of radius.
+# def compute_cs(R, rho, P):
+#     """
+#     Compute the sound speed as a function of radius.
 
-    Parameters:
-    - R: Maximum radius for computation
-    - rho: Interpolating function for density as a function of radius
-    - P: Interpolating function for pressure as a function of radius
+#     Parameters:
+#     - R: Maximum radius for computation
+#     - rho: Interpolating function for density as a function of radius
+#     - P: Interpolating function for pressure as a function of radius
 
-    Returns:
-    - cs_interpolator: Interpolating function for the sound speed as a function of radius
-    """
+#     Returns:
+#     - cs_interpolator: Interpolating function for the sound speed as a function of radius
+#     """
 
-    r = np.linspace(1e-5, R, int(1e4))
+#     r = np.linspace(1e-5, R, int(1e4))
 
-    # Compute the gradients of P and rho with respect to r
-    dP_dr = np.gradient(P(r), r)
-    drho_dr = np.gradient(rho(r), r)
+#     # Compute the gradients of P and rho with respect to r
+#     dP_dr = np.gradient(P(r), r)
+#     drho_dr = np.gradient(rho(r), r)
 
-    # Compute the sound speed squared
-    cs_squared = np.abs(dP_dr / drho_dr)
+#     # Compute the sound speed squared
+#     cs_squared = np.abs(dP_dr / drho_dr)
 
-    # Take the square root to get the sound speed
-    cs = np.sqrt(cs_squared)
+#     # Take the square root to get the sound speed
+#     cs = np.sqrt(cs_squared)
 
-    # Create an interpolating function for cs
-    cs_interpolator = PchipInterpolator(r, cs)
+#     # Create an interpolating function for cs
+#     cs_interpolator = PchipInterpolator(r, cs)
 
-    return cs_interpolator
+#     return cs_interpolator
+
+def compute_cs(r, T, gamma=5/3):
+
+    return np.sqrt(gamma*k_B*T(r)/m_p)
 
 # ----------------------------------------------------------------------------
 # Define some plotting functions related to stellar structure.
@@ -200,7 +204,7 @@ def plot_drag(rho, T, P, radius):
 def plot_GDF(m, T, rho, P, R):
     mpl.rcParams.update(rcparams)
     
-    cs = compute_cs(R, rho, P)
+    cs = lambda r, T=T: compute_cs(r, T=T)
 
     def Mach_number(r):
         return np.sqrt(G*m(r)/r) / cs(r)
