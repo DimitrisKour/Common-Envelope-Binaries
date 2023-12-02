@@ -4,13 +4,39 @@ Also contains some plotting functions for h_{+,x}(t) and \tilde{h}_{+,x}(f).
 """
 from internal_structure import *
 from utils import *
+from scipy.signal import blackmanharris
 
 # ----------------------------------------------------------------------------
 # Initial conditions inside the star - Circular conditions.
 # ----------------------------------------------------------------------------
 
-def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
+def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     
+    """
+    Calculates gravitational waveforms using an FFT with optional Blackman-Harris window and zero-padding.
+
+    Parameters:
+    - t: Time array
+    - r: Radial separation array
+    - phi: Azimuthal angle array
+    - vr: Radial velocity array
+    - vphi: Azimuthal velocity array
+    - m1: Mass of object 1
+    - m2: Mass of object 2
+    - d: Distance to the source
+    - phi_n: Azimuthal angle of the source
+    - theta_n: Polar angle of the source (inclination)
+    - pad_factor: Factor determining the amount of zero-padding (default is 2)
+
+    Returns:
+    - t: Time array
+    - hpt_original: Original h_{+}(t) based on theoretical quadrupole formula
+    - hxt_original: Original h_{x}(t) based on theoretical quadrupole formula
+    - f: Frequency array
+    - hpf: Amplitude of h_{+}(f) after windowing and zero-padding
+    - hxf: Amplitude of h_{x}(f) after windowing and zero-padding
+    """
+
     # d will be given in kpc, but the orbits are calculated in R_{\odot}.
     kpc_to_Rsun = 4.435 * 1e10
     d *= kpc_to_Rsun
@@ -19,7 +45,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
     m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
     
-    # Interpolate orbits, so as to get a more uniform representation of the orbital evolution (which was calculated adaptively).
+    # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
     t = np.linspace(t[0], t[-1], len(t))
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
@@ -50,56 +76,70 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
     
     # Calculate h_{+,x}(t).
     coef = (1 / d) * (G / (c**4))
-    hpt = (coef * 
-          ddot_M11 * ((np.cos(phi_n)**2) - (np.sin(phi_n)**2) * (np.cos(theta_n)**2)) + 
-          ddot_M22 * ((np.sin(phi_n)**2) - (np.cos(phi_n)**2) * (np.cos(theta_n)**2)) - 
-          ddot_M12 * np.sin(2*phi_n) * (1 + (np.cos(theta_n)**2))
-          )
+    hpt_original = coef * (
+                    ddot_M11 * ((np.cos(phi_n)**2) - (np.sin(phi_n)**2) * (np.cos(theta_n)**2)) + 
+                    ddot_M22 * ((np.sin(phi_n)**2) - (np.cos(phi_n)**2) * (np.cos(theta_n)**2)) - 
+                    ddot_M12 * np.sin(2*phi_n) * (1 + (np.cos(theta_n)**2))
+                    )
     
-    hxt = (coef * 
-          (ddot_M11 - ddot_M22) * np.sin(2*phi_n) * np.cos(theta_n) + 
-          2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
-          )
+    hxt_original = coef * ( 
+                    (ddot_M11 - ddot_M22) * np.sin(2*phi_n) * np.cos(theta_n) + 
+                    2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
+                    )
     
     # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
-    # hpt = PchipInterpolator(t, hpt)
-    # hxt = PchipInterpolator(t, hxt)
+
+    # hpt_original = PchipInterpolator(t, hpt_original)
+    # hxt_original = PchipInterpolator(t, hxt_original)
     # t = np.linspace(t[0], t[-1], len(t))
-    # hpt = hpt(t)
-    # hxt = hxt(t)
+    # hpt_original = hpt_original(t)
+    # hxt_original = hxt_original(t)
+
+    # Apply Blackman-Harris window to the original signals.
+    window = blackmanharris(len(t)) 
+    hpt = hpt_original * window
+    hxt = hxt_original * window
+
+    # Zero-padding.
+    hpt = np.pad(hpt, (0, int(len(hpt) * (pad_factor - 1))), mode="constant")
+    hxt = np.pad(hxt, (0, int(len(hxt) * (pad_factor - 1))), mode="constant")
     
     # Calculate f, h_{+,x}(f) by applying an FFT.
     N = len(t) 
     f = np.fft.rfftfreq(N, d=(t[1] - t[0]))
-    hpf = np.abs(np.fft.rfft(hpt))
-    hxf = np.abs(np.fft.rfft(hxt))
+    hpf = np.abs(np.fft.rfft(hpt, n=N))
+    hxf = np.abs(np.fft.rfft(hxt, n=N))
     
-    return t, hpt, hxt, f, hpf, hxf
+    return t, hpt_original, hxt_original, f, hpf, hxf
 
-def plot_ht(t, hpt, hxt, method):
+def plot_ht(t, hpt, hxt, method, log=True):
     """
     Plots the waveforms h_{+,x}(t) against time.
     """
-    # Interpolations for continuous plotting.
-    t_int = np.linspace(t[0], t[-1], 20*len(t))
+    # Interpolations for continuous plotting. 
+    t_int = np.linspace(t[0], t[-1], len(t)) # Could change to n*len(t) for visual purposes.
     hpt_int = PchipInterpolator(t, hpt)
     hxt_int = PchipInterpolator(t, hxt)
     
     fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t_int, hpt_int(t_int), color="black", label=method+" method")
+    ax.plot(t_int - t_int[-1], hpt_int(t_int), color="black", label=method+" method")
     #ax.scatter(t, hpt, s=0.5, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
-    ax.set_xscale("log")
+    ax.set_xlabel(r"$t-t_{*}\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(t_int, hxt_int(t_int), color="black", label=method+" method")
+    ax.plot(t_int - t_int[-1], hxt_int(t_int), color="black", label=method+" method")
     #ax.scatter(t, hxt, s=0.5, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
-    ax.set_xscale("log")
+    ax.set_xlabel(r"$t-t_{*}\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])
     ax.grid(False)
     
 def plot_hf(f, hpf, hxf, method):
