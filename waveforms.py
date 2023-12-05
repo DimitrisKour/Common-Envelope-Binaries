@@ -153,15 +153,15 @@ def plot_hf(f, hpf, hxf, method):
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_Hz, hpf, color="black", label=method+" method")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hpf/days_rev_to_Hz, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_Hz, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hxf/days_rev_to_Hz, color="black")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log")
     ax.grid(False)
     
@@ -176,15 +176,15 @@ def plot_hf_loglog(f, hpf, hxf, method):
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_Hz, hpf, color="black", label=method+" method")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hpf/days_rev_to_Hz, color="black", label=method+" method")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_Hz, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+    ax.plot(f*days_rev_to_Hz, hxf/days_rev_to_Hz, color="black")
+    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)
 
@@ -206,13 +206,13 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
 
     # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2)
+    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) / days_rev_to_Hz
     hc_1 = 2*f_1*hf_1
-    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2)
+    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) / days_rev_to_Hz
     hc_2 = 2*f_2*hf_2
-    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2)
+    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) / days_rev_to_Hz
     hc_3 = 2*f_3*hf_3
-    hf_4 = np.sqrt(hpf_4**2 + hxf_4**2)
+    hf_4 = np.sqrt(hpf_4**2 + hxf_4**2) / days_rev_to_Hz
     hc_4 = 2*f_4*hf_4
 
     # Plot.
@@ -229,7 +229,7 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
 
     ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
     ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.set_xlabel("$f$ $[Hz]$") ; ax.set_ylabel("Characteristic Strain")
+    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
     fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))  
 
 # ----------------------------------------------------------------------------
