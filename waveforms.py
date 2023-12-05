@@ -187,109 +187,160 @@ def plot_hf_loglog(f, hpf, hxf, method):
     ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
     ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)
+
+def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
+                           f_2, hpf_2, hxf_2,
+                           f_3, hpf_3, hxf_3,
+                           f_4, hpf_4, hxf_4,
+                           M_chirp,
+                           lim1, lim2, lim3, lim4):
     
+    # Read data from lisasens.txt.
+    data = np.loadtxt("lisasens.txt")
+    frequencies, sensitivities = data[:, 0], data[:, 1]
+
+    # Create an interpolating function Sn(f).
+    Sn = PchipInterpolator(frequencies, sensitivities)
+
+    # Generate linspaced values for a smoother curve.
+    frequencies = np.linspace(min(frequencies), max(frequencies), 1000)
+    Sn = Sn(frequencies)
+    hn = np.sqrt(frequencies*Sn)
+    
+    # Get frequency in Hz.
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
+    f_1 *= days_rev_to_Hz ; f_2 *= days_rev_to_Hz ; f_3 *= days_rev_to_Hz ; f_4 *= days_rev_to_Hz
+
+    # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
+    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
+    hf_1 = hpf_1 + hxf_1
+    hc_1 = 2*f_1*hf_1
+    hf_2 = hpf_2 + hxf_2
+    hc_2 = 2*f_2*hf_2
+    hf_3 = hpf_3 + hxf_3
+    hc_3 = 2*f_3*hf_3
+    hf_4 = hpf_4 + hxf_4
+    hc_4 = 2*f_4*hf_4
+
+    # Plot.
+    fig, ax = plt.subplots(1, 1, figsize=(8, 5), tight_layout=True)
+
+    # Plot hc_i with different colors and add text with chirp mass.
+    ax.plot(f_1, hc_1, label=r"$\mathcal{{M}}_{{\mathrm{{chirp}}}}$ = {:.2f} $M_\odot$".format(M_chirp[0]))
+    ax.plot(f_2, hc_2, label=r"$\mathcal{{M}}_{{\mathrm{{chirp}}}}$ = {:.2f} $M_\odot$".format(M_chirp[1]))
+    ax.plot(f_3, hc_3, label=r"$\mathcal{{M}}_{{\mathrm{{chirp}}}}$ = {:.2f} $M_\odot$".format(M_chirp[2]))
+    ax.plot(f_4, hc_4, label=r"$\mathcal{{M}}_{{\mathrm{{chirp}}}}$ = {:.2f} $M_\odot$".format(M_chirp[3]))
+
+    # Plot hn
+    ax.plot(frequencies, hn, "k--", label=r"LISA sensitivity")
+
+    ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
+    ax.set_xscale("log") ; ax.set_yscale("log")
+    ax.set_xlabel("$f$ $[Hz]$") ; ax.set_ylabel("Characteristic Strain")
+    ax.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.5, 1.02))  
+
 # ----------------------------------------------------------------------------
 # Initially eccentric orbits..
 # ----------------------------------------------------------------------------
     
-def plot_ht_e(t_1, hpt_1, hxt_1,
-            t_2, hpt_2, hxt_2,
-            t_3, hpt_3, hxt_3,
-            method
-):
-    """
-    Plots the waveforms h_{+,x}(t) against time.
-    """
-    # Interpolations for continuous plotting.
-    t_int_1 = np.linspace(t_1[0], t_1[-1], 20*len(t_1))
-    hpt_int_1 = PchipInterpolator(t_1, hpt_1)
-    hxt_int_1 = PchipInterpolator(t_1, hxt_1)
-    t_int_2 = np.linspace(t_2[0], t_2[-1], 20*len(t_2))
-    hpt_int_2 = PchipInterpolator(t_2, hpt_2)
-    hxt_int_2 = PchipInterpolator(t_2, hxt_2)
-    t_int_3 = np.linspace(t_3[0], t_3[-1], 20*len(t_3))
-    hpt_int_3 = PchipInterpolator(t_3, hpt_3)
-    hxt_int_3 = PchipInterpolator(t_3, hxt_3)
+# def plot_ht_e(t_1, hpt_1, hxt_1,
+#             t_2, hpt_2, hxt_2,
+#             t_3, hpt_3, hxt_3,
+#             method
+# ):
+#     """
+#     Plots the waveforms h_{+,x}(t) against time.
+#     """
+#     # Interpolations for continuous plotting.
+#     t_int_1 = np.linspace(t_1[0], t_1[-1], 20*len(t_1))
+#     hpt_int_1 = PchipInterpolator(t_1, hpt_1)
+#     hxt_int_1 = PchipInterpolator(t_1, hxt_1)
+#     t_int_2 = np.linspace(t_2[0], t_2[-1], 20*len(t_2))
+#     hpt_int_2 = PchipInterpolator(t_2, hpt_2)
+#     hxt_int_2 = PchipInterpolator(t_2, hxt_2)
+#     t_int_3 = np.linspace(t_3[0], t_3[-1], 20*len(t_3))
+#     hpt_int_3 = PchipInterpolator(t_3, hpt_3)
+#     hxt_int_3 = PchipInterpolator(t_3, hxt_3)
     
-    fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
+#     fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
     
-    ax = axs[0]
-    ax.plot(t_int_1, hpt_int_1(t_int_1), color="black", label=method +" method")
-    ax.plot(t_int_2, hpt_int_2(t_int_2), color="black")
-    ax.plot(t_int_3, hpt_int_3(t_int_3), color="black")
-    #ax.scatter(t, hpt, s=0.5, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
-    ax.set_xscale("log")
-    ax.legend(loc="upper left", frameon=False, handlelength=0)
-    ax.grid(False)
+#     ax = axs[0]
+#     ax.plot(t_int_1, hpt_int_1(t_int_1), color="black", label=method +" method")
+#     ax.plot(t_int_2, hpt_int_2(t_int_2), color="black")
+#     ax.plot(t_int_3, hpt_int_3(t_int_3), color="black")
+#     #ax.scatter(t, hpt, s=0.5, color="black")
+#     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
+#     ax.set_xscale("log")
+#     ax.legend(loc="upper left", frameon=False, handlelength=0)
+#     ax.grid(False)
     
-    ax = axs[1]
-    ax.plot(t_int_1, hxt_int_1(t_int_1), color="black", label=method+" method")
-    ax.plot(t_int_2, hxt_int_2(t_int_2), color="black")
-    ax.plot(t_int_3, hxt_int_3(t_int_3), color="black")
-    #ax.scatter(t, hxt, s=0.5, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
-    ax.set_xscale("log")
-    ax.grid(False)
+#     ax = axs[1]
+#     ax.plot(t_int_1, hxt_int_1(t_int_1), color="black", label=method+" method")
+#     ax.plot(t_int_2, hxt_int_2(t_int_2), color="black")
+#     ax.plot(t_int_3, hxt_int_3(t_int_3), color="black")
+#     #ax.scatter(t, hxt, s=0.5, color="black")
+#     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
+#     ax.set_xscale("log")
+#     ax.grid(False)
     
-def plot_hf_e(f_1, hpf_1, hxf_1,
-              f_2, hpf_2, hxf_2,
-              f_3, hpf_3, hxf_3,
-              method
-):
-    """
-    Plots the waveforms h_{+,x}(f) against frequency.
-    """
-    # f in mHz.
-    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+# def plot_hf_e(f_1, hpf_1, hxf_1,
+#               f_2, hpf_2, hxf_2,
+#               f_3, hpf_3, hxf_3,
+#               method
+# ):
+#     """
+#     Plots the waveforms h_{+,x}(f) against frequency.
+#     """
+#     # f in mHz.
+#     days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
     
-    # Plot.
-    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
+#     # Plot.
+#     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
-    ax = axs[0]
-    ax.plot(f_1*days_rev_to_mHz, hpf_1, color="black", label=method+" method")
-    ax.plot(f_2*days_rev_to_mHz, hpf_2, color="black")
-    ax.plot(f_3*days_rev_to_mHz, hpf_3, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
-    ax.set_xscale("log")
-    ax.legend(loc="upper left", frameon=False, handlelength=0)
-    ax.grid(False)
+#     ax = axs[0]
+#     ax.plot(f_1*days_rev_to_mHz, hpf_1, color="black", label=method+" method")
+#     ax.plot(f_2*days_rev_to_mHz, hpf_2, color="black")
+#     ax.plot(f_3*days_rev_to_mHz, hpf_3, color="black")
+#     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+#     ax.set_xscale("log")
+#     ax.legend(loc="upper left", frameon=False, handlelength=0)
+#     ax.grid(False)
     
-    ax = axs[1]
-    ax.plot(f_1*days_rev_to_mHz, hxf_1, color="black")
-    ax.plot(f_2*days_rev_to_mHz, hxf_2, color="black")
-    ax.plot(f_3*days_rev_to_mHz, hxf_3, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
-    ax.set_xscale("log")
-    ax.grid(False)
+#     ax = axs[1]
+#     ax.plot(f_1*days_rev_to_mHz, hxf_1, color="black")
+#     ax.plot(f_2*days_rev_to_mHz, hxf_2, color="black")
+#     ax.plot(f_3*days_rev_to_mHz, hxf_3, color="black")
+#     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+#     ax.set_xscale("log")
+#     ax.grid(False)
     
-def plot_hf_loglog_e(f_1, hpf_1, hxf_1,
-                     f_2, hpf_2, hxf_2,
-                     f_3, hpf_3, hxf_3,
-                     method
-):
-    """
-    Plots the waveforms h_{+,x}(f) against frequency.
-    """
-    # f in mHz.
-    days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
+# def plot_hf_loglog_e(f_1, hpf_1, hxf_1,
+#                      f_2, hpf_2, hxf_2,
+#                      f_3, hpf_3, hxf_3,
+#                      method
+# ):
+#     """
+#     Plots the waveforms h_{+,x}(f) against frequency.
+#     """
+#     # f in mHz.
+#     days_rev_to_mHz = 1 / (24 * 60 * 60) * 1e3
     
-    # Plot.
-    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
+#     # Plot.
+#     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
-    ax = axs[0]
-    ax.plot(f_1*days_rev_to_mHz, hpf_1, color="black", label=method+" method")
-    ax.plot(f_2*days_rev_to_mHz, hpf_2, color="black")
-    ax.plot(f_3*days_rev_to_mHz, hpf_3, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
-    ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.legend(loc="upper left", frameon=False, handlelength=0)
-    ax.grid(False)
+#     ax = axs[0]
+#     ax.plot(f_1*days_rev_to_mHz, hpf_1, color="black", label=method+" method")
+#     ax.plot(f_2*days_rev_to_mHz, hpf_2, color="black")
+#     ax.plot(f_3*days_rev_to_mHz, hpf_3, color="black")
+#     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$")
+#     ax.set_xscale("log") ; ax.set_yscale("log")
+#     ax.legend(loc="upper left", frameon=False, handlelength=0)
+#     ax.grid(False)
     
-    ax = axs[1]
-    ax.plot(f_1*days_rev_to_mHz, hxf_1, color="black")
-    ax.plot(f_2*days_rev_to_mHz, hxf_2, color="black")
-    ax.plot(f_3*days_rev_to_mHz, hxf_3, color="black")
-    ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
-    ax.set_xscale("log") ; ax.set_yscale("log") 
-    ax.grid(False)
+#     ax = axs[1]
+#     ax.plot(f_1*days_rev_to_mHz, hxf_1, color="black")
+#     ax.plot(f_2*days_rev_to_mHz, hxf_2, color="black")
+#     ax.plot(f_3*days_rev_to_mHz, hxf_3, color="black")
+#     ax.set_xlabel(r"$f\quad [mHz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$")
+#     ax.set_xscale("log") ; ax.set_yscale("log") 
+#     ax.grid(False)

@@ -979,6 +979,29 @@ class FigureSaver:
         plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
 
         self.figure_count += 1  # Increment the figure count
+
+class FigureSaverSensitivity:
+    def __init__(self):
+        self.figure_count = 1
+
+    def save_last_figure(self, folder_name):
+        if not os.path.exists(folder_name):
+            os.makedirs(folder_name)
+
+        file_name = f"{str(self.figure_count).zfill(2)}"
+        
+        # Get the current figure
+        fig = plt.gcf()
+
+        # Adjust figure size to prevent compressed text
+        fig.set_size_inches(8, 5)  # Set the figure size as needed
+
+        
+        # Save the current figure as .png and .pdf
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=1200, bbox_inches="tight")
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600, bbox_inches="tight")
+
+        self.figure_count += 1  # Increment the figure count
         
 # ----------------------------------------------------------------------------
 # Saving the output of the terminal.
