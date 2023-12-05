@@ -990,16 +990,9 @@ class FigureSaverSensitivity:
 
         file_name = f"{str(self.figure_count).zfill(2)}"
         
-        # Get the current figure
-        fig = plt.gcf()
-
-        # Adjust figure size to prevent compressed text
-        fig.set_size_inches(8, 5)  # Set the figure size as needed
-
-        
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=1200, bbox_inches="tight")
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600, bbox_inches="tight")
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=600)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
 
         self.figure_count += 1  # Increment the figure count
         

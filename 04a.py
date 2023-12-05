@@ -155,7 +155,7 @@ plt.close()
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 1.02 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 6*R2,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -169,7 +169,7 @@ data_dict = {
 file_name = "04a - 01.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 6*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -261,7 +261,7 @@ print(f"Gravitational Timescale: {Timescale:.5f} days")
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 1.02 ; sensitivity2 = 0.5
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 6*R2,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -275,7 +275,7 @@ data_dict = {
 file_name = "04a - 03.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 6*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -388,7 +388,7 @@ plt.close()
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.4 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 6*R2,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -402,7 +402,7 @@ data_dict = {
 file_name = "04a - 05.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 6*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -515,7 +515,7 @@ plt.close()
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.65 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 6*R2,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -529,7 +529,7 @@ data_dict = {
 file_name = "04a - 07.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 6*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                              f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -642,7 +642,7 @@ plt.close()
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.7 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 6*R2,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
@@ -656,7 +656,7 @@ data_dict = {
 file_name = "04a - 09.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 6*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
