@@ -47,9 +47,9 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     
     # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    t = np.linspace(t[0], t[-1], len(t))
+    N = len(t)
+    t = np.linspace(t[0], t[-1], N)
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
-    
     
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
     mu = m1 * m2 / (m1 + m2)
@@ -95,20 +95,21 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     # hpt_original = hpt_original(t)
     # hxt_original = hxt_original(t)
 
-    # Zero-padding.
-    hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
-    hxt = np.pad(hxt_original, (0, int(len(hxt_original) * (pad_factor - 1))), mode="constant")
+    # # Zero-padding.
+    # hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
+    # hxt = np.pad(hxt_original, (0, int(len(hxt_original) * (pad_factor - 1))), mode="constant")
 
-    # Apply Blackman-Harris window to the original signals.
-    window = blackmanharris(len(hpt)) 
-    hpt *= window
-    hxt *= window
+    # # Apply Blackman-Harris window to the original signals.
+    # window = blackmanharris(len(hpt)) 
+    # hpt *= window
+    # hxt *= window
     
     # Calculate f, h_{+,x}(f) by applying an FFT.
-    N = len(hpt) 
-    f = np.fft.rfftfreq(N, d=(t[1] - t[0]))
-    hpf = np.abs(np.fft.rfft(hpt, n=N))
-    hxf = np.abs(np.fft.rfft(hxt, n=N))
+    N = len(hpt_original) 
+    dt = t[1] - t[0]
+    f = np.fft.rfftfreq(N, d=dt)
+    hpf = np.abs(np.fft.rfft(hpt_original, n=N)) 
+    hxf = np.abs(np.fft.rfft(hxt_original, n=N)) 
     
     return t, hpt_original, hxt_original, f, hpf, hxf
 
@@ -198,22 +199,25 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     # Read data from lisasens.txt.
     data = np.loadtxt("lisasens.txt")
     frequencies, Sn = data[:, 0], data[:, 1]
-    hn = np.sqrt(frequencies*Sn/2)
+    hn = np.sqrt(frequencies * Sn / 2)
     
     # Get frequency in Hz.
     days_rev_to_Hz = 1 / (24 * 60 * 60)
-    f_1 *= days_rev_to_Hz ; f_2 *= days_rev_to_Hz ; f_3 *= days_rev_to_Hz ; f_4 *= days_rev_to_Hz
+    f_1 *= days_rev_to_Hz 
+    f_2 *= days_rev_to_Hz 
+    f_3 *= days_rev_to_Hz 
+    f_4 *= days_rev_to_Hz
 
     # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
     hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) / days_rev_to_Hz
-    hc_1 = 2*f_1*hf_1
+    hc_1 = 2 * f_1 * hf_1
     hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) / days_rev_to_Hz
-    hc_2 = 2*f_2*hf_2
+    hc_2 = 2 * f_2 * hf_2
     hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) / days_rev_to_Hz
-    hc_3 = 2*f_3*hf_3
+    hc_3 = 2 * f_3 * hf_3
     hf_4 = np.sqrt(hpf_4**2 + hxf_4**2) / days_rev_to_Hz
-    hc_4 = 2*f_4*hf_4
+    hc_4 = 2 * f_4 * hf_4
 
     # Plot.
     fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)
@@ -231,6 +235,49 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
     fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))  
+
+def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
+                              t_2, f_2, hpf_2, hxf_2,
+                              t_3, f_3, hpf_3, hxf_3,
+                              M_chirp,
+                              lim1, lim2, lim3, lim4):
+    
+    # Read data from lisasens.txt.
+    data = np.loadtxt("lisasens.txt")
+    frequencies, Sn = data[:, 0], data[:, 1]
+    hn = np.sqrt(frequencies * Sn / 2)
+    
+    # Get frequency in Hz.
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
+    f_1 *= days_rev_to_Hz 
+    f_2 *= days_rev_to_Hz 
+    f_3 *= days_rev_to_Hz
+
+    # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
+    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
+    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) / t_1[-1] / days_rev_to_Hz
+    hc_1 = 2 * f_1 * hf_1
+    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) / t_2[-1] / days_rev_to_Hz
+    hc_2 = 2 * f_2 * hf_2
+    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) / t_3[-1] / days_rev_to_Hz
+    hc_3 = 2 * f_3 * hf_3
+
+    # Plot.
+    fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)
+
+    # Plot hc_i with different colors and add text with chirp mass.
+    ax.plot(f_1, hc_1, label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp[0]), linewidth=1.4, color="dodgerblue")
+    ax.plot(f_2, hc_2, label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp[1]), linewidth=1.4, color="crimson")
+    ax.plot(f_3, hc_3, label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp[2]), linewidth=1.4, color="darkorange")
+
+    # Plot hn
+    ax.plot(frequencies, hn, "k--", label=r"LISA sensitivity", linewidth=1.4)
+
+    ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
+    ax.set_xscale("log") ; ax.set_yscale("log")
+    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
+    ax.legend(frameon=False, handlelength=1, fontsize=12, loc="upper right")  
+    ax.grid(False)
 
 # ----------------------------------------------------------------------------
 # Initially eccentric orbits..

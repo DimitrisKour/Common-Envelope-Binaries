@@ -3,7 +3,7 @@ from internal_structure import *
 from utils import *
 
 # -----------------------------------------------------------------------------------------
-# RMS - WD Binaries.
+# MS - WD Binaries.
 # -----------------------------------------------------------------------------------------
 
 saver = FigureSaverSensitivity()
