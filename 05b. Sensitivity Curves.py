@@ -95,7 +95,7 @@ Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
                        f_3, hpf_3, hxf_3,
                        f_4, hpf_4, hxf_4,
                        M_chirp,
-                       lim1=1e-5, lim2=1e-1, lim3=1e-23, lim4=1e-15)
+                       lim1=1e-5, lim2=1e-1, lim3=1e-26, lim4=1e-15)
 saver.save_last_figure(fig_folder)
 plt.show() 
 
@@ -196,6 +196,6 @@ Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
                        f_3, hpf_3, hxf_3,
                        f_4, hpf_4, hxf_4,
                        M_chirp,
-                       lim1=1e-5, lim2=1e-1, lim3=1e-23, lim4=1e-15)
+                       lim1=1e-5, lim2=1e-1, lim3=1e-26, lim4=1e-15)
 saver.save_last_figure(fig_folder)
 plt.show()

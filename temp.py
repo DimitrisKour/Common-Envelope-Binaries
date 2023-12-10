@@ -30,7 +30,7 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "04a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=15, phi_n=0, theta_n=np.pi/2)
+t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # RGB - WD Binaries.
@@ -56,7 +56,7 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "04b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=15, phi_n=0, theta_n=np.pi/2)
+t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
 # M_{GB} = 3.0 - M_{WD} = 1.0
 
@@ -76,7 +76,7 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "04b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=15, phi_n=0, theta_n=np.pi/2)
+t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
 # Sensitivity Curves
 
@@ -84,6 +84,6 @@ Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
                           t_2, f_2, hpf_2, hxf_2,
                           t_3, f_3, hpf_3, hxf_3,
                           M_chirp,
-                          lim1=1e-5, lim2=1e-1, lim3=10**(-22.5), lim4=1e-15)
+                          lim1=1e-5, lim2=1e-1, lim3=1e-26, lim4=1e-15)
 saver.save_last_figure(fig_folder)
 plt.show()

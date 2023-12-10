@@ -35,16 +35,14 @@ def F_tidal(t, r, phi, vr, vphi, m, Mwd, MMS, RMS, n=1.5):
     if np.any(r_more_than_RMS):
         r_masked = r[r_more_than_RMS]
         phi_masked = phi[r_more_than_RMS]
-        f_r[r_more_than_RMS] = 6 * lambda_1 * G * Mwd * (RMS ** 5) * (r_masked ** -7) * 0.5 * ((3 * np.cos(phi_masked)**2) - 1)
-        f_phi[r_more_than_RMS] = 1.5 * lambda_1 * G * Mwd * RMS ** 5 * r_masked ** -7 * np.sin(2 * phi_masked)
+        f_r[r_more_than_RMS] = 6 * lambda_1 * G * Mwd * (RMS ** 5) * (r_masked ** -7)
 
     if np.any(r_less_than_RMS):
         r_masked = r[r_less_than_RMS]
         phi_masked = phi[r_less_than_RMS]
-        f_r[r_less_than_RMS] = lambda_1 * G * Mwd * (r_masked** -2) * 0.5 * ((3 * np.cos(phi_masked)**2) - 1)
-        f_phi[r_less_than_RMS] = 1.5 * lambda_1 * G * Mwd * (r_masked ** -2) * np.sin(2*phi_masked)
+        f_r[r_less_than_RMS] = lambda_1 * G * Mwd * (r_masked** -2) 
 
-    norm_F = np.sqrt(f_r ** 2 + f_phi ** 2)
+    norm_F = np.abs(f_r)
 
     return norm_F
     

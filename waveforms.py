@@ -47,7 +47,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     
     # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    N = len(t)
+    N = 20 * len(t)
     t = np.linspace(t[0], t[-1], N)
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
     
@@ -87,7 +87,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
                     2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
                     )
     
-    # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
+    # # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
 
     # hpt_original = PchipInterpolator(t, hpt_original)
     # hxt_original = PchipInterpolator(t, hxt_original)
@@ -95,24 +95,26 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     # hpt_original = hpt_original(t)
     # hxt_original = hxt_original(t)
 
-    # # Zero-padding.
-    # hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
-    # hxt = np.pad(hxt_original, (0, int(len(hxt_original) * (pad_factor - 1))), mode="constant")
+    # Zero-padding.
+    hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
+    hxt = np.pad(hxt_original, (0, int(len(hxt_original) * (pad_factor - 1))), mode="constant")
 
-    # # Apply Blackman-Harris window to the original signals.
-    # window = blackmanharris(len(hpt)) 
-    # hpt *= window
-    # hxt *= window
+    # Apply Blackman-Harris window to the original signals.
+    window = blackmanharris(len(hpt)) 
+    hpt *= window
+    hxt *= window
     
     # Calculate f, h_{+,x}(f) by applying an FFT.
-    N = len(hpt_original) 
+    N = len(hpt) 
     dt = t[1] - t[0]
     f = np.fft.rfftfreq(N, d=dt)
-    hpf = np.abs(np.fft.rfft(hpt_original, n=N)) 
-    hxf = np.abs(np.fft.rfft(hxt_original, n=N)) 
+    hpf = 2 * np.abs(np.fft.rfft(hpt, n=N)) / len(hpt_original)
+    hxf = 2 * np.abs(np.fft.rfft(hxt, n=N)) / len(hxt_original)
     
-    return t, hpt_original, hxt_original, f, hpf, hxf
+    # Return in Hz.
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
 
+    return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz
 def plot_ht(t, hpt, hxt, method, log=True):
     """
     Plots the waveforms h_{+,x}(t) against time.
@@ -126,7 +128,7 @@ def plot_ht(t, hpt, hxt, method, log=True):
     
     ax = axs[0]
     ax.plot(t_int - t_int[-1], hpt_int(t_int), color="black", label=method+" method")
-    #ax.scatter(t, hpt, s=0.5, color="black")
+    # ax.scatter(t, hpt, s=0.5, color="black")
     ax.set_xlabel(r"$t-t_{*}\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
     if log == True:
         ax.set_xscale("symlog")
@@ -147,21 +149,19 @@ def plot_hf(f, hpf, hxf, method):
     """
     Plots the waveforms h_{+,x}(f) against frequency.
     """
-    # f in mHz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_Hz, hpf/days_rev_to_Hz, color="black", label=method+" method")
+    ax.plot(f, hpf, color="black", label=method+" method")
     ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_Hz, hxf/days_rev_to_Hz, color="black")
+    ax.plot(f, hxf, color="black")
     ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log")
     ax.grid(False)
@@ -170,21 +170,19 @@ def plot_hf_loglog(f, hpf, hxf, method):
     """
     Plots the waveforms h_{+,x}(f) against frequency.
     """
-    # f in mHz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f*days_rev_to_Hz, hpf/days_rev_to_Hz, color="black", label=method+" method")
+    ax.plot(f, hpf, color="black", label=method + " method")
     ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(f*days_rev_to_Hz, hxf/days_rev_to_Hz, color="black")
+    ax.plot(f, hxf, color="black")
     ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
     ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)
@@ -200,23 +198,16 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     data = np.loadtxt("lisasens.txt")
     frequencies, Sn = data[:, 0], data[:, 1]
     hn = np.sqrt(frequencies * Sn / 2)
-    
-    # Get frequency in Hz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
-    f_1 *= days_rev_to_Hz 
-    f_2 *= days_rev_to_Hz 
-    f_3 *= days_rev_to_Hz 
-    f_4 *= days_rev_to_Hz
 
     # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) / days_rev_to_Hz
+    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) 
     hc_1 = 2 * f_1 * hf_1
-    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) / days_rev_to_Hz
+    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) 
     hc_2 = 2 * f_2 * hf_2
-    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) / days_rev_to_Hz
+    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) 
     hc_3 = 2 * f_3 * hf_3
-    hf_4 = np.sqrt(hpf_4**2 + hxf_4**2) / days_rev_to_Hz
+    hf_4 = np.sqrt(hpf_4**2 + hxf_4**2) 
     hc_4 = 2 * f_4 * hf_4
 
     # Plot.
@@ -246,20 +237,14 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
     data = np.loadtxt("lisasens.txt")
     frequencies, Sn = data[:, 0], data[:, 1]
     hn = np.sqrt(frequencies * Sn / 2)
-    
-    # Get frequency in Hz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
-    f_1 *= days_rev_to_Hz 
-    f_2 *= days_rev_to_Hz 
-    f_3 *= days_rev_to_Hz
 
     # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) / t_1[-1] / days_rev_to_Hz
+    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) 
     hc_1 = 2 * f_1 * hf_1
-    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) / t_2[-1] / days_rev_to_Hz
+    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) 
     hc_2 = 2 * f_2 * hf_2
-    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) / t_3[-1] / days_rev_to_Hz
+    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) 
     hc_3 = 2 * f_3 * hf_3
 
     # Plot.
