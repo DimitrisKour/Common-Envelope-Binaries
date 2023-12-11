@@ -562,7 +562,7 @@ plt.close()
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 145 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(0, rt,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(rt, R2/2,
                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                       GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
@@ -577,7 +577,7 @@ data_dict = {
 file_name = "04b - 07.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(0, rt,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(rt, R2/2,
                                                         f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                         GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
@@ -697,9 +697,9 @@ saver.save_last_figure(fig_folder)
 plt.close() 
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 5e-4 ; sensitivity1 = 140 ; sensitivity2 = 0
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 140 ; sensitivity2 = 0
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(0, rt,
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(rt, 0,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                        GB=True)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
@@ -714,7 +714,7 @@ data_dict = {
 file_name = "04b - 09.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(0, rt,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(rt, 0,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
                                                          GB=True)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")

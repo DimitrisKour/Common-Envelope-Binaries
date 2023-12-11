@@ -47,8 +47,8 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     
     # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    N = 20 * len(t)
-    t = np.linspace(t[0], t[-1], N) # eventually sampling will be per Hz.
+    dt = 1 / (24 * 60 * 60) # Sample per Hz.
+    t = np.arange(t[0], t[-1] + dt, dt) 
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
     
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
