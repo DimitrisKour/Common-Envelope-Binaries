@@ -48,7 +48,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
     N = 20 * len(t)
-    t = np.linspace(t[0], t[-1], N)
+    t = np.linspace(t[0], t[-1], N) # eventually sampling will be per Hz.
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
     
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
@@ -114,7 +114,8 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     # Return in Hz.
     days_rev_to_Hz = 1 / (24 * 60 * 60)
 
-    return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz
+    return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
+
 def plot_ht(t, hpt, hxt, method, log=True):
     """
     Plots the waveforms h_{+,x}(t) against time.
@@ -225,7 +226,8 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
-    fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))  
+    fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))
+    ax.grid(False)  
 
 def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
                               t_2, f_2, hpf_2, hxf_2,
