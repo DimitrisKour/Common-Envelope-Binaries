@@ -142,9 +142,9 @@ m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-rt = ((m2 / he_core_mass) ** (1/3)) * he_core_radius
+rt = tidal_disruption_radius(M_WD=m2, R_WD=R2, M_core=he_core_mass, R_core=he_core_radius)
 
-print(f"Tidal disruption radius: {rt:.3f} [Rsun].")
+print(f"Tidal Disruption Radius: {rt:.3f} [Rsun].")
 
 print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
 
@@ -276,9 +276,9 @@ m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-rt = ((m2 / he_core_mass) ** (1/3)) * he_core_radius
+rt = tidal_disruption_radius(M_WD=m2, R_WD=R2, M_core=he_core_mass, R_core=he_core_radius)
 
-print(f"Tidal disruption radius: {rt:.3f} [Rsun].")
+print(f"Tidal Disruption Radius: {rt:.3f} [Rsun].")
 
 print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
 
@@ -410,9 +410,9 @@ m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-rt = ((m2 / he_core_mass) ** (1/3)) * he_core_radius
+rt = tidal_disruption_radius(M_WD=m2, R_WD=R2, M_core=he_core_mass, R_core=he_core_radius)
 
-print(f"Tidal disruption radius: {rt:.3f} [Rsun].")
+print(f"Tidal Disruption Radius: {rt:.3f} [Rsun].")
 
 print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
 
@@ -544,9 +544,9 @@ m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-rt = ((m2 / he_core_mass) ** (1/3)) * he_core_radius
+rt = tidal_disruption_radius(M_WD=m2, R_WD=R2, M_core=he_core_mass, R_core=he_core_radius)
 
-print(f"Tidal disruption radius: {rt:.3f} [Rsun].")
+print(f"Tidal Disruption Radius: {rt:.3f} [Rsun].")
 
 print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
 
@@ -681,9 +681,9 @@ m2 = 0.6 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-rt = ((m2 / he_core_mass) ** (1/3)) * he_core_radius
+rt = tidal_disruption_radius(M_WD=m2, R_WD=R2, M_core=he_core_mass, R_core=he_core_radius)
 
-print(f"Tidal disruption radius: {rt:.3f} [Rsun].")
+print(f"Tidal Disruption Radius: {rt:.3f} [Rsun].")
 
 print(f"Giant Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Giant Star Surface Temperature: {T(R1):.3f} [K].")
 

@@ -362,7 +362,6 @@ def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, G
     return x, y1, y2, y3, y4 # The Euler - Heun method is a correction method and, thus, skips a time-step with every calculation.
                              # This means that every resulting new step actually corresponds to: t[-1] + 2*h.
 
-
 # ----------------------------------------------------------------------------
 # Define some utility functions.
 # ----------------------------------------------------------------------------   
@@ -627,6 +626,94 @@ def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
     dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r2 < RMS, m(r2), MMS) * Mwd) ** 2) * (np.where(r2 < RMS, m(r2), MMS) + Mwd) / (r2 ** 5)
     
     return dEdt1, dEdt2, dEdt3, dEdt4
+
+# def tidal_disruption_radius(M_WD, R_WD, M_core, R_core):
+#     """
+#     Calculate the tidal disruption radius for a white dwarf system.
+
+#     Parameters:
+#     - M_WD: Mass of the white dwarf
+#     - R_WD: Radius of the white dwarf
+#     - M_core: Mass of the core
+#     - R_core: Radius of the core
+
+#     Returns:
+#     - Tidal disruption radius
+#     """
+
+#     def f(rt):
+#         denominator = (rt**2 - R_WD**2)
+#         if denominator == 0:
+#             # Handle special case to avoid division by zero
+#             return np.inf
+#         return (M_WD / M_core) - (4 * (R_WD ** 3) * rt) / (denominator ** 2)
+
+#     def Df(rt):
+#         denominator = (rt**2 - R_WD**2)
+#         if denominator == 0:
+#             # Handle special case to avoid division by zero
+#             return np.inf
+#         return 4 * (R_WD ** 3) * (3*(rt**2) + R_WD**2) / (denominator ** 3)
+
+#     rt = ((M_WD / M_core) ** (1/3)) * R_core
+#     solution = []
+
+#     for i in range(100000):
+#         # Check for potential issues before updating rt
+#         if np.isnan(f(rt)) or np.isinf(Df(rt)):
+#             raise RuntimeError("Numerical issues encountered. Adjust your parameters or initial guess.")
+        
+#         rt = rt - f(rt) / Df(rt)
+#         solution.append(rt)
+
+#         if i > 1 and np.abs(solution[i] - solution[i-1]) < 1e-15:
+#             return solution[i]
+
+#     raise RuntimeError("Tidal disruption radius calculation did not converge.")
+
+def tidal_disruption_radius(M_WD, R_WD, M_core, R_core):
+    """
+    Calculate the tidal disruption radius for a white dwarf system.
+
+    Parameters:
+    - M_WD: Mass of the white dwarf
+    - R_WD: Radius of the white dwarf
+    - M_core: Mass of the core
+    - R_core: Radius of the core
+
+    Returns:
+    - Tidal disruption radius
+    """
+
+    def f(rt):
+        denominator = (rt**2 - R_core**2)
+        if denominator == 0:
+            # Handle special case to avoid division by zero
+            return np.inf
+        return (M_core / M_WD) - (4 * (R_core ** 3) * rt) / (denominator ** 2)
+
+    def Df(rt):
+        denominator = (rt**2 - R_core**2)
+        if denominator == 0:
+            # Handle special case to avoid division by zero
+            return np.inf
+        return 4 * (R_core ** 3) * (3*(rt**2) + R_core**2) / (denominator ** 3)
+
+    rt = ((M_WD / M_core) ** (1/3)) * R_core
+    solution = []
+
+    for i in range(100000):
+        # Check for potential issues before updating rt
+        if np.isnan(f(rt)) or np.isinf(Df(rt)):
+            raise RuntimeError("Numerical issues encountered. Adjust your parameters or initial guess.")
+        
+        rt = rt - f(rt) / Df(rt)
+        solution.append(rt)
+
+        if i > 1 and np.abs(solution[i] - solution[i-1]) < 1e-15:
+            return solution[i]
+
+    raise RuntimeError("Tidal disruption radius calculation did not converge.")
 
 # ----------------------------------------------------------------------------
 # Define some plotting functions.
@@ -902,9 +989,11 @@ def plot_E_dot_num(t1, t2, dEdt1, dEdt2):
     ax.plot(t2, dEdt2, color="black")
     ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
     ax.set_yscale("symlog")
+
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.
 # ----------------------------------------------------------------------------
+
 def save_data_to_file(data_dict, folder_name, file_name):
     
     """
