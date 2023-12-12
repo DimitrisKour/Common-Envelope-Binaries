@@ -730,12 +730,12 @@ def plot_orbital_separation(x_1, y_1,
 
     ax = axs[0]
     ax.plot(x_2, y_2, color = "black")
-    ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]") ; ax.set_ylabel(r"$y$ [$R_{\odot}$]")
     ax.set_title("DP method")
 
     ax = axs[1]
     ax.plot(x_1, y_1, color = "black")
-    ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]") ; ax.set_ylabel(r"$y$ [$R_{\odot}$]")
     ax.set_title("RKF method")
     
 def plot_two_bodies(x1_1, y1_1, x2_1, y2_1,
@@ -750,13 +750,13 @@ def plot_two_bodies(x1_1, y1_1, x2_1, y2_1,
     ax = axs[0]
     ax.plot(x1_2, y1_2, color = "black")
     ax.plot(x2_2, y2_2, color = "blue")
-    ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]") ; ax.set_ylabel(r"$y$ [$R_{\odot}$]")
     ax.set_title("DP method")
     
     ax = axs[1]
     ax.plot(x1_1, y1_1, color = "black", label="Main Sequence Star")
     ax.plot(x2_1, y2_1, color = "blue", label="White Dwarf")
-    ax.set_xlabel(r"$x\quad [R_{\odot}]$") ; ax.set_ylabel(r"$y\quad [R_{\odot}]$")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]") ; ax.set_ylabel(r"$y$ [$R_{\odot}$]")
     ax.set_title("RKF method")
     
     fig.legend(bbox_to_anchor=(1.2,0.93), frameon=False, handlelength=1.4)
@@ -773,34 +773,34 @@ def time_plots(t_e1, t_e2,
     
     ax = axs[0][0]
     ax.plot(t_2, (E_2-E_2[0])/E_2[0], color = "black", label="DP method",  linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\Delta E/E$")
     ax.set_xscale("log") ; ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0) 
     
     ax = axs[1][0]
     ax.plot(t_1, (E_1-E_1[0])/E_1[0], color = "black", label="RKF method",  linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta E/E$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\Delta E/E$")
     ax.set_xscale("log") ; ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0) 
     
     ax = axs[0][1]
     ax.plot(t_e2, e_2, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"Eccentricity $e$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"Eccentricity $e$")
     ax.set_xscale("log")
     
     ax = axs[1][1]
     ax.plot(t_e1, e_1, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"Eccentricity $e$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"Eccentricity $e$")
     ax.set_xscale("log") 
     
     ax = axs[0][2]
     ax.plot(t_2, r_2, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel("$r$ $[R_{\odot}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$r$ $[R_{\odot}]$")
     ax.set_xscale("log")
     
     ax = axs[1][2]
     ax.plot(t_1, r_1, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel("$r\quad [R_{\odot}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$r$ [$R_{\odot}$]")
     ax.set_xscale("log") 
     
 def time_velocity_plots(t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1, v_1,
@@ -814,39 +814,39 @@ def time_velocity_plots(t_1, r_1, phi_1, vr_1, vphi_1, E_1, e_1, v_1,
     
     ax = axs[0][0]
     ax.plot(t_2, vr_2, color = "black", label="DP method",  linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{r}$ [$R_{\odot}\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0)
     ax.set_xscale("log") 
     
     ax = axs[1][0]
     ax.plot(t_1, vr_1, color = "black", label="RKF method",  linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{r}$ [$R_{\odot}\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.legend(loc="best", frameon=False, handlelength=0)
     ax.set_xscale("log")
     
     ax = axs[0][1]
     ax.plot(t_2, vphi_2, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{\phi}\quad [rad\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{\phi}$ [$rad\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.set_xscale("log") 
     
     ax = axs[1][1]
     ax.plot(t_1, vphi_1, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{\phi}\quad [rad\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{\phi}$ [$rad\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.set_xscale("log") 
     
     ax = axs[0][2]
     ax.plot(t_2, v_2, color = "black",  linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\|v\|\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\|v\|$ [$R_{\odot}\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.set_xscale("log")
     
     ax = axs[1][2]
     ax.plot(t_1, v_1, color="black", linewidth=1.6)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\|v\|\quad [rad\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\|v\|$ [$rad\cdot days^{-1}$]")
     ax.set_yscale("symlog")
     ax.set_xscale("log") 
     
@@ -861,14 +861,14 @@ def plot_precessions(te_1, te_2, trp_1, trp_2,
     ax = axs[0]
     ax.plot(te_1, e_dot_1, color = "black", label=r"RKF method")
     ax.plot(te_2, e_dot_2, color = "red", label=r"DP method")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{e}\quad [days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{e}$ [$days^{-1}$]")
     ax.set_yscale("log") 
     ax.legend(handlelength=1.5, loc="best")
     
     ax = axs[1]
     ax.plot(trp_1, rp_dot_1, color = "black", label=r"RKF method")
     ax.plot(trp_2, rp_dot_2, color = "red", label=r"DP method")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{r}_{p}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\dot{r}_{p}$ [$R_{\odot}\cdot days^{-1}$]")
     ax.set_yscale("log")
     ax.legend(handlelength=1.5, loc="best")
 
@@ -889,7 +889,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     ax.plot(t_phi_max_1, phi_max_1 - phi_max_1[0], color = "red", label=r"RKF method")
     #phi0 = phi_max_1[0]
     #ax.set_ylim(phi0-lim1, phi0+lim2)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta\phi\left(r_{max}\right)\quad [rad]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\Delta\phi\left(r_{max}\right)$ [$rad$]")
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
@@ -898,7 +898,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     ax.plot(t_phi_min_1, phi_min_1 - phi_min_1[0], color = "red", label=r"RKF method")
     #phi0 = phi_min_1[0]
     #ax.set_ylim(phi0-lim3, phi0+lim4)
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\Delta\phi\left(r_{min}\right)\quad [rad]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$\Delta\phi\left(r_{min}\right)$ [$rad$]")
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
@@ -914,21 +914,21 @@ def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4):
     
     ax = axs[0][0]
     ax.plot(r1[:-2], dEdt1[:-2], color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
     
     ax = axs[1][0]
     ax.plot(r2[:-2], dEdt2[:-2], color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
     
     ax = axs[0][1]
     ax.plot(r1[:-2], dEdt3[:-2], color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{GW}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     
     ax = axs[1][1]
     ax.plot(r2[:-2], dEdt4[:-2], color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     
 def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, MMS, RMS):
     
@@ -943,22 +943,22 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, M
     
     ax = axs[0][0]
     ax.plot(t1, np.where(r1 < RMS, G*((m(r1) + Mwd)/(r1**2)), G*(MMS + Mwd)/(r1**2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{G}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
     
     ax = axs[0][1]
     ax.plot(t1, np.abs(F(r1, phi1, vr1, vphi1)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
             
     ax = axs[1][0]
     ax.plot(t2, np.where(r2 < RMS, G*((m(r2) + Mwd)/(r2**2)), G*(MMS + Mwd)/(r2**2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{G}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]$") ; ax.set_ylabel(r"$F_{G}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
     
     ax = axs[1][1]
     ax.plot(t2, np.abs(F(r2, phi2, vr2, vphi2)), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{GDF}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{GDF}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
 
 def plot_F(R1, R2, F, type):
@@ -972,22 +972,22 @@ def plot_F(R1, R2, F, type):
     fig, ax = plt.subplots(figsize=(6, 5.6), tight_layout=True)
     r_ = np.linspace(2 * R2, R1, 1000)
     ax.plot(r_, F(r_), color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$")
-    ax.set_ylabel(fr"$F_{{{type}}}\quad [R_{{\odot}}\cdot days^{{-2}}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]")
+    ax.set_ylabel(fr"$F_{{{type}}}$ [$R_{{\odot}}\cdot days^{{-2}}$]")
     ax.set_yscale("log")
     
-def plot_E_dot_num(t1, t2, dEdt1, dEdt2):
+def plot_E_dot_num(r1, r2, dEdt1, dEdt2):
     
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t1, dEdt1, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.plot(r1, dEdt1, color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
     
     ax = axs[1]
-    ax.plot(t2, dEdt2, color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}\quad [M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}]$")
+    ax.plot(r2, dEdt2, color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
 
 # ----------------------------------------------------------------------------

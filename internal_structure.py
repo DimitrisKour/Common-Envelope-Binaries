@@ -169,21 +169,21 @@ def plot_internal_structure(m, rho, T, P, data_from_profiles, GB=False):
 
     ax = axs[0]
     ax.plot(r, m(r), color = "black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$m\quad [M_{\odot}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$m$ [$M_{\odot}$]")
 
     ax = axs[1]
     ax.plot(r, rho(r), color = "black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\varrho\quad [M_{\odot}\cdot R_{\odot}^{-3}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\varrho$ [$M_{\odot}\cdot R_{\odot}^{-3}$]")
     ax.set_yscale("log")
 
     ax = axs[2]
     ax.plot(r, T(r), color = "black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$T\quad [K]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$T$ [$K$]")
     ax.set_yscale("log")
     
     ax = axs[3]
     ax.plot(r, P(r), color = "black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$P\quad [M_{\odot}\cdot R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$P$ [$M_{\odot}\cdot R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
 
 def plot_drag(rho, T, P, radius):
@@ -199,7 +199,7 @@ def plot_drag(rho, T, P, radius):
     fig, ax = plt.subplots(1, 1, figsize=(5, 5), tight_layout=True)
     
     ax.plot(r, eta(r), color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$\eta\quad [M_{\odot}\cdot R_{\odot}^{-1}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\eta$ [$M_{\odot}\cdot R_{\odot}^{-1}\cdot days^{-1}$]")
     
 def plot_GDF(m, T, rho, P, R):
     mpl.rcParams.update(rcparams)
@@ -215,11 +215,11 @@ def plot_GDF(m, T, rho, P, R):
     
     ax = axs[0]
     ax.plot(r, cs(r), color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$c_{s}\quad [R_{\odot}\cdot days^{-1}]$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$c_{s}$ [$R_{\odot}\cdot days^{-1}$]")
     
     ax = axs[1]
     ax.plot(r, Mach_number(r), color="black")
-    ax.set_xlabel(r"$r\quad [R_{\odot}]$") ; ax.set_ylabel(r"$v/c_{s}$")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$v/c_{s}$")
     
 def internal_structure(filename1, filename2, index, GB=False):
     star_age, star_mass, radius, he_core_mass, he_core_radius = hist_data(filename1, index)

@@ -25,7 +25,6 @@ def F_tidal(t, r, phi, vr, vphi, m, Mwd, MMS, RMS, n=1.5):
     Calculates an array F_tidal(t) based on the norm of the tidal force. Built for plotting reasons.
     """
     f_r = np.zeros_like(r)
-    f_phi = np.zeros_like(r)
 
     r_more_than_RMS = r > RMS
     r_less_than_RMS = ~r_more_than_RMS
@@ -34,12 +33,10 @@ def F_tidal(t, r, phi, vr, vphi, m, Mwd, MMS, RMS, n=1.5):
     
     if np.any(r_more_than_RMS):
         r_masked = r[r_more_than_RMS]
-        phi_masked = phi[r_more_than_RMS]
         f_r[r_more_than_RMS] = 6 * lambda_1 * G * Mwd * (RMS ** 5) * (r_masked ** -7)
 
     if np.any(r_less_than_RMS):
         r_masked = r[r_less_than_RMS]
-        phi_masked = phi[r_less_than_RMS]
         f_r[r_less_than_RMS] = lambda_1 * G * Mwd * (r_masked** -2) 
 
     norm_F = np.abs(f_r)
@@ -59,8 +56,8 @@ def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m,
     
     ax = axs[0]
     ax.plot(t1, F_tidal(t1, r1, phi1, vr1, vphi1, m, Mwd, MMS, RMS, n=1.5), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{tidal}^{DP}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
     
     ax = axs[1]
     ax.plot(t2, F_tidal(t2, r2, phi2, vr2, vphi2, m, Mwd, MMS, RMS, n=1.5), color="black")
-    ax.set_xlabel(r"$t\quad [days]$") ; ax.set_ylabel(r"$F_{tidal}^{RKF}\quad [R_{\odot}\cdot days^{-2}]$")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
