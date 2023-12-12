@@ -86,14 +86,6 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
                     (ddot_M11 - ddot_M22) * np.sin(2*phi_n) * np.cos(theta_n) + 
                     2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
                     )
-    
-    # # Interpolate hpt and hxt based on the previous arrays and create a linspaced array t to do the FFT. (Depricated, because now the orbits themselves are interpolated.)
-
-    # hpt_original = PchipInterpolator(t, hpt_original)
-    # hxt_original = PchipInterpolator(t, hxt_original)
-    # t = np.linspace(t[0], t[-1], len(t))
-    # hpt_original = hpt_original(t)
-    # hxt_original = hxt_original(t)
 
     # Zero-padding.
     hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
@@ -116,75 +108,120 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
 
     return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
 
-def plot_ht(t, hpt, hxt, method, log=True):
+def plot_ht(t, hpt, hxt, mu, M, log=True, MS=True):
     """
-    Plots the waveforms h_{+,x}(t) against time.
+    Plot the waveforms h_{+,x}(t) against time.
+
+    Parameters:
+    - t (array): Time array.
+    - hpt (array): Waveform array for h_{+}.
+    - hxt (array): Waveform array for h_{\times}.
+    - mu (float): Mass ratio.
+    - M (float): Total mass.
+    - log (bool, optional): Whether to use a logarithmic scale on the x-axis. Default is True.
+    - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
     """
+
     # Interpolations for continuous plotting. 
     t_int = np.linspace(t[0], t[-1], len(t)) # Could change to n*len(t) for visual purposes.
     hpt_int = PchipInterpolator(t, hpt)
     hxt_int = PchipInterpolator(t, hxt)
+
+    # Chirp mass calculation.
+    M_chirp = (mu**(3/5)) * (M**(2/5))
     
     fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t_int - t_int[-1], hpt_int(t_int), color="black", label=method+" method")
-    # ax.scatter(t, hpt, s=0.5, color="black")
-    ax.set_xlabel(r"$t-t_{*}\quad [days]$") ; ax.set_ylabel(r"$h_{+}(t)$")
+    if MS == True:
+        ax.plot(t_int - t_int[-1], hpt_int(t_int), color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    else:
+        ax.plot(t_int - t_int[-1], hpt_int(t_int), color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$h_{+}(t)$")
     if log == True:
         ax.set_xscale("symlog")
         ax.set_xticks(ax.get_xticks().tolist() + [0.0])
     ax.legend(loc="upper left", frameon=False, handlelength=0)
+    ax.set_ylim(symmetric=True)
     ax.grid(False)
     
     ax = axs[1]
-    ax.plot(t_int - t_int[-1], hxt_int(t_int), color="black", label=method+" method")
-    #ax.scatter(t, hxt, s=0.5, color="black")
-    ax.set_xlabel(r"$t-t_{*}\quad [days]$") ; ax.set_ylabel(r"$h_{\times}(t)$")
+    ax.plot(t_int - t_int[-1], hxt_int(t_int), color="black")
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$h_{\times}(t)$")
     if log == True:
         ax.set_xscale("symlog")
         ax.set_xticks(ax.get_xticks().tolist() + [0.0])
+    ax.set_ylim(symmetric=True)
     ax.grid(False)
+
+# Deprecated. Only loglog scaling is used for the final plots.
+# def plot_hf(f, hpf, hxf, mu, M, MS=True):
+#     """
+#     Plots the waveforms h_{+,x}(f) against frequency.
+
+#     Parameters:
+#     - f (array): Frequency array.
+#     - hpf (array): Waveform array for h_{+}.
+#     - hxf (array): Waveform array for h_{\times}.
+#     - mu (float): Mass ratio.
+#     - M (float): Total mass.
+#     - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
+#     """
+
+#     # Chirp mass calculation.
+#     M_chirp = (mu**(3/5)) * (M**(2/5))
     
-def plot_hf(f, hpf, hxf, method):
+#     # Plot.
+#     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
+    
+#     ax = axs[0]
+#     if MS == True:
+#         ax.plot(f, hpf, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+#     else:
+#         ax.plot(f, hpf, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+#     ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$ [$\mathrm{Hz}^{-1}$]")
+#     ax.set_xscale("log")
+#     ax.legend(loc="upper left", frameon=False, handlelength=0)
+#     ax.grid(False)
+    
+#     ax = axs[1]
+#     ax.plot(f, hxf, color="black")
+#     ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$ [$\mathrm{Hz}^{-1}$]")
+#     ax.set_xscale("log")
+#     ax.grid(False)
+    
+def plot_hf_loglog(f, hpf, hxf, mu, M, MS=True):
     """
-    Plots the waveforms h_{+,x}(f) against frequency.
+    Plots the waveforms h_{+,x}(f) against frequency using a log-log scale.
+
+    Parameters:
+    - f (array): Frequency array.
+    - hpf (array): Waveform array for h_{+}.
+    - hxf (array): Waveform array for h_{\times}.
+    - mu (float): Mass ratio.
+    - M (float): Total mass.
+    - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
     """
+
+    # Chirp mass calculation.
+    M_chirp = (mu**(3/5)) * (M**(2/5))
     
     # Plot.
     fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(f, hpf, color="black", label=method+" method")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
-    ax.set_xscale("log")
-    ax.legend(loc="upper left", frameon=False, handlelength=0)
-    ax.grid(False)
-    
-    ax = axs[1]
-    ax.plot(f, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
-    ax.set_xscale("log")
-    ax.grid(False)
-    
-def plot_hf_loglog(f, hpf, hxf, method):
-    """
-    Plots the waveforms h_{+,x}(f) against frequency.
-    """
-    
-    # Plot.
-    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout = True)
-    
-    ax = axs[0]
-    ax.plot(f, hpf, color="black", label=method + " method")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|\quad[Hz^{-1}]$")
+    if MS == True:
+        ax.plot(f, hpf, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    else:
+        ax.plot(f, hpf, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$ [$\mathrm{Hz}^{-1}$]")
     ax.set_xscale("log") ; ax.set_yscale("log")
     ax.legend(loc="upper left", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
     ax.plot(f, hxf, color="black")
-    ax.set_xlabel(r"$f\quad [Hz]$") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|\quad[Hz^{-1}]$")
+    ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$ [$\mathrm{Hz}^{-1}$]")
     ax.set_xscale("log") ; ax.set_yscale("log") 
     ax.grid(False)
 
@@ -194,13 +231,37 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
                            f_4, hpf_4, hxf_4,
                            M_chirp,
                            lim1, lim2, lim3, lim4):
+    """
+    Plots sensitivity curves and gravitational waveforms for multiple sources.
+
+    Parameters:
+    - f_1, f_2, f_3, f_4 (array): Frequency arrays for sources 1 to 4.
+    - hpf_1, hpf_2, hpf_3, hpf_4 (array): Waveform arrays for h_{+} for sources 1 to 4.
+    - hxf_1, hxf_2, hxf_3, hxf_4 (array): Waveform arrays for h_{\times} for sources 1 to 4.
+    - M_chirp (array): Chirp masses for sources 1 to 4.
+    - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
+
+    Note:
+    The function reads LISA sensitivity data from "lisasens.txt" and calculates
+    the characteristic strain hn for plotting. It then plots the gravitational
+    waveforms hc_i for sources 1 to 4, as well as the LISA sensitivity curve.
+
+    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
+    where Sn is the noise spectral density.
+
+    The strains are plotted against frequency in log-log scale.
+
+    The plot includes different colors for each source and text labels with the
+    corresponding chirp mass.
+
+    """
     
     # Read data from lisasens.txt.
     data = np.loadtxt("lisasens.txt")
     frequencies, Sn = data[:, 0], data[:, 1]
     hn = np.sqrt(frequencies * Sn / 2)
 
-    # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
+    # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
     hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) 
     hc_1 = 2 * f_1 * hf_1
@@ -234,6 +295,31 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
                               t_3, f_3, hpf_3, hxf_3,
                               M_chirp,
                               lim1, lim2, lim3, lim4):
+    """
+    Plots sensitivity curves and gravitational waveforms for strong signals.
+
+    Parameters:
+    - t_1, t_2, t_3 (array): Time arrays for sources 1 to 3.
+    - f_1, f_2, f_3 (array): Frequency arrays for sources 1 to 3.
+    - hpf_1, hpf_2, hpf_3 (array): Waveform arrays for h_{+} for sources 1 to 3.
+    - hxf_1, hxf_2, hxf_3 (array): Waveform arrays for h_{\times} for sources 1 to 3.
+    - M_chirp (array): Chirp masses for sources 1 to 3.
+    - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
+
+    Note:
+    The function reads LISA sensitivity data from "lisasens.txt" and calculates
+    the characteristic strain hn for plotting. It then calculates the gravitational
+    waveforms hc_i and plots them for sources 1 to 3, along with the LISA sensitivity curve.
+
+    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
+    where Sn is the noise spectral density.
+
+    The strains are plotted against frequency in log-log scale.
+
+    The plot includes different colors for each source and text labels with the
+    corresponding chirp mass.
+
+    """
     
     # Read data from lisasens.txt.
     data = np.loadtxt("lisasens.txt")

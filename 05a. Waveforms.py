@@ -3,6 +3,7 @@ from internal_structure import *
 from utils import *
 
 # Saves figures for MS - WD binaries.
+
 saver = FigureSaver()
 folder_name = "04a-Results" # Orbits are saved here.
 fig_folder = "04a-Waveforms" # Figures will be saved here.
@@ -24,28 +25,15 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04a - 01.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF", log=False)
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, log=False)
 saver.save_last_figure(fig_folder) 
-plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP", log=False)
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -53,28 +41,16 @@ plt.close()
 # Solution 01a: Initial eccentricity e = 0.2 - M_{MS}=1.0.
 # -----------------------------------------------------------------------------------------
 
-file_name = "04a - 03.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04a - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -95,28 +71,16 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04a - 05.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -137,28 +101,16 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04a - 07.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -179,32 +131,21 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04a - 09.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04a - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
 # Saves figures for RG - WD binaries.
+
 saver = FigureSaver()
 folder_name = "04b-Results" # Orbits are saved here.
 fig_folder = "04b-Waveforms" # Figures will be saved here.
@@ -227,28 +168,16 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04b - 01.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -270,28 +199,16 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04b - 03.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -313,28 +230,16 @@ m2 = 1.0 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04b - 05.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -356,28 +261,16 @@ m2 = 1 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04b - 07.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
@@ -399,28 +292,16 @@ m2 = 0.6 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
 R2 = R_WD(m2)
 
-file_name = "04b - 09.pkl"
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
-
 file_name = "04b - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_RKF, hpt_RKF, hxt_RKF, f_RKF, hpf_RKF, hxf_RKF = h(t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_RKF, hpt_RKF, hxt_RKF, method="RKF")
+plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-plot_ht(t_DP, hpt_DP, hxt_DP, method="DP")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_RKF, hpf_RKF, hxf_RKF, method="RKF")
-saver.save_last_figure(fig_folder) 
-plt.close()
-
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, method="DP")
+plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
