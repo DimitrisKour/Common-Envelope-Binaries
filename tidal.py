@@ -42,6 +42,46 @@ def F_tidal(t, r, phi, vr, vphi, m, Mwd, MMS, RMS, n=1.5):
     norm_F = np.abs(f_r)
 
     return norm_F
+
+def energy_tidal(r_1, phi_1, vr_1, vphi_1,
+                 r_2, phi_2, vr_2, vphi_2,
+                 G, m1, m2, lambda1):
+    
+    """
+    Returns the Energy calculated by the two numerical methods in the order: E_1, E_2.
+    """
+    
+    E_1 = np.zeros_like(r_1)
+    E_2 = np.zeros_like(r_2)
+
+    for i in range(len(r_1)):
+        m2_eff = (1 + lambda1) * m2
+        M = m1 + m2_eff; mu = (m1 * m2_eff) / M
+        E_1[i] = (mu/2)*(vr_1[i]**2 + (r_1[i]**2)*(vphi_1[i]**2)) - G*M*mu/r_1[i]
+
+    for i in range(len(r_2)):
+        M = m1 + m2 ; mu = (m1*m2) / M
+        E_2[i] = (mu/2)*(vr_2[i]**2 + (r_2[i]**2)*(vphi_2[i]**2)) - G*M*mu/r_2[i]
+    
+    return E_1, E_2
+
+def dEdt_tidal(t1, r1, E1, t2, r2, E2):
+    
+    """
+    Calculates the rate of energy loss due to drag forces based on the orbits attained numerically (indices 1, 2).
+    Returns the following arrays: dEdt1, dEdt2.
+    """
+    
+    t1 = np.array(t1) ; r1 = np.array(r1) ; E1 = np.array(E1)
+    t2 = np.array(t2) ; r2 = np.array(r2) ; E2 = np.array(E2)
+    
+    E1 = PchipInterpolator(t1, E1)
+    E2 = PchipInterpolator(t2, E2)
+    
+    dEdt1 = E1.derivative()(t1)
+    dEdt2 = E2.derivative()(t2)
+    
+    return dEdt1, dEdt2
     
 def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m, Mwd, MMS, RMS, n=1.5):
     

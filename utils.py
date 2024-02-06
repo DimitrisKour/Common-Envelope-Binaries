@@ -622,8 +622,8 @@ def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
     
     dEdt1 = E1.derivative()(t1)
     dEdt2 = E2.derivative()(t2)
-    dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r1 < RMS, m(r1), MMS) * Mwd) ** 2) * (np.where(r1 < RMS, m(r1), MMS) + Mwd) / (r1 ** 5)
-    dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((np.where(r2 < RMS, m(r2), MMS) * Mwd) ** 2) * (np.where(r2 < RMS, m(r2), MMS) + Mwd) / (r2 ** 5)
+    dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((MMS * Mwd) ** 2) * (MMS + Mwd) / (r1 ** 5)
+    dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((MMS * Mwd) ** 2) * (MMS + Mwd) / (r2 ** 5)
     
     return dEdt1, dEdt2, dEdt3, dEdt4
 

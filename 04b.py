@@ -15,10 +15,10 @@ def F(r, phi, vr, vphi, GB=False):
     v = np.sqrt((vr**2) + (r**2)*(vphi**2))
     Mach = v/cs(r)
     if GB == False:
-        bmin = G*(m(r) + m2)/(v**2)
+        bmin = (G * m2)/(v**2)
     else:
         rcoll = he_core_radius + R2
-        bmin = max(G*(m(r) + m2)/(v**2), rcoll)
+        bmin = max((G * m2)/(v**2), rcoll)
     bmax = 2*r
     Lambda = bmax/bmin
     
@@ -70,7 +70,7 @@ def F_plot(r, phi, vr, vphi):
         Mach = v_masked / cs_masked
         Mach_less_than_1 = Mach < 1
 
-        bmin = np.maximum(G * (m(r_masked) + m2) / (v_masked**2), he_core_radius + R2)
+        bmin = np.maximum((G * m2) / (v_masked**2), he_core_radius + R2)
         bmax = 2 * r_masked
 
         a = 2 * np.pi * (G**2) * m2 * rho(r_masked) / (v_masked**2)
@@ -97,7 +97,7 @@ def F_GDF(r):
     v = np.sqrt(G * (m(r) + m2) / r)
     Mach = v / cs(r)
     rcoll = he_core_radius + R2
-    bmin = np.maximum(G*(m(r) + m2)/(v**2), rcoll)
+    bmin = np.maximum((G * m2)/(v**2), rcoll)
     bmax = 2 * r
     Lambda = bmax / bmin
     a = 2 * np.pi * (G**2) * m2 * rho(r) / (v**2)

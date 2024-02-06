@@ -5,6 +5,7 @@ Also contains some plotting functions for h_{+,x}(t) and \tilde{h}_{+,x}(f).
 from internal_structure import *
 from utils import *
 from scipy.signal import blackmanharris
+from scipy.integrate import quad
 
 # ----------------------------------------------------------------------------
 # Initial conditions inside the star - Circular conditions.
@@ -23,7 +24,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     - vphi: Azimuthal velocity array
     - m1: Mass of object 1
     - m2: Mass of object 2
-    - d: Distance to the source
+    - d: Distance to the source [kpc]
     - phi_n: Azimuthal angle of the source
     - theta_n: Polar angle of the source (inclination)
     - pad_factor: Factor determining the amount of zero-padding (default is 2)
@@ -107,6 +108,29 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     days_rev_to_Hz = 1 / (24 * 60 * 60)
 
     return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
+
+def SNR(f, hp, hx,
+        d):
+
+    # Read data from lisasens.txt. (Sn^{double_sided} = 1/2 * Sn)
+    data = np.loadtxt("lisasens.txt")
+    frequencies, Sn = data[:, 0], 2 * data[:, 1] # ????????
+
+    # Interpolate Sn with respect to frequencies. Then get a new Sn array with respect to f.
+    Sn_interp = PchipInterpolator(frequencies, Sn)
+    Sn = Sn_interp(f)
+
+    # Calculate integrand.
+    integrand = 4 * (np.abs(hx)**2 + np.abs(hp)**2) / Sn
+
+    # Calculate SNR.
+    integral, _ = quad(lambda f: integrand, min(f), max(f))
+    snr = np.sqrt(integral)
+
+    print(f"Distance from the source: {d} kpc.")
+    print(f"Calculated SNR: {snr}")
+
+    return snr
 
 def plot_ht(t, hpt, hxt, mu, M, log=True, MS=True):
     """
