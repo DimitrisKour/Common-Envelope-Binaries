@@ -948,12 +948,12 @@ def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, M
     
     ax = axs[0][1]
     ax.plot(t1, np.abs(F(r1, phi1, vr1, vphi1)), color="black")
-    ax.set_xlabel(r"$t$ [$days$]$") ; ax.set_ylabel(r"$F_{GDF}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{GDF}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
             
     ax = axs[1][0]
     ax.plot(t2, np.where(r2 < RMS, G*((m(r2) + Mwd)/(r2**2)), G*(MMS + Mwd)/(r2**2)), color="black")
-    ax.set_xlabel(r"$t$ [$days$]$") ; ax.set_ylabel(r"$F_{G}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
+    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{G}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
     ax.set_yscale("log")
     
     ax = axs[1][1]
