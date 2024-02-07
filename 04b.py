@@ -241,7 +241,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-2)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -373,7 +373,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-2)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -505,7 +505,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-2)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -637,7 +637,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-2)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -771,7 +771,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-2)
 saver.save_last_figure(fig_folder)
 plt.close()
 

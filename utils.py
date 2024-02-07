@@ -153,7 +153,7 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
     x = np.array([x0])
 
     while x[-1] < xf:
-        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-6
             
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h * f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -236,7 +236,7 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
     x = np.array([x0])
     
     while x[-1] < xf:
-        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-6
             
         k1 = h*f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h*f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
