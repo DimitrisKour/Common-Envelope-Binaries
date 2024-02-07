@@ -11,6 +11,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.scale import SymmetricalLogScale
 from scipy.interpolate import PchipInterpolator
+from scipy.signal import savgol_filter
 
 rcparams = {
            "savefig.bbox" : "tight",
@@ -606,7 +607,7 @@ def T_MS(L, R):
 
 # Calculate the rate of energy loss due to the drag forces and due to gravitational radiation.
 
-def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
+def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS, window_length=101, polyorder=3):
     
     """
     Calculates the rate of energy loss due to drag forces based on the orbits attained numerically (indices 1, 2),
@@ -616,12 +617,24 @@ def dEdt(t1, r1, E1, t2, r2, E2, m, Mwd, MMS, RMS):
     
     t1 = np.array(t1) ; r1 = np.array(r1) ; E1 = np.array(E1)
     t2 = np.array(t2) ; r2 = np.array(r2) ; E2 = np.array(E2)
+
+    E1_interp = PchipInterpolator(t1, E1)
+    E2_interp = PchipInterpolator(t2, E2)
     
-    E1 = PchipInterpolator(t1, E1)
-    E2 = PchipInterpolator(t2, E2)
-    
-    dEdt1 = E1.derivative()(t1)
-    dEdt2 = E2.derivative()(t2)
+    # Smooth the interpolated data.
+    t1_smooth = np.linspace(t1.min(), t1.max(), len(t1))
+    E1_smooth = E1_interp(t1_smooth)
+    #E1_smooth = savgol_filter(E1_smooth, window_length, polyorder)
+
+    t2_smooth = np.linspace(t2.min(), t2.max(), len(t2))
+    E2_smooth = E2_interp(t2_smooth)
+    #E2_smooth = savgol_filter(E2_smooth, window_length, polyorder)
+
+    # Calculate the numerical derivatives.
+    dEdt1 = np.gradient(E1_smooth, t1_smooth)
+    dEdt2 = np.gradient(E2_smooth, t2_smooth)
+
+    # Calculate derivatives based on quadrupole approximation.
     dEdt3 = - (32/5) * ((G**4)/(c**5)) * ((MMS * Mwd) ** 2) * (MMS + Mwd) / (r1 ** 5)
     dEdt4 = - (32/5) * ((G**4)/(c**5)) * ((MMS * Mwd) ** 2) * (MMS + Mwd) / (r2 ** 5)
     
@@ -902,33 +915,45 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
-def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4):
+def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-4):
     """
     Plots the rate of energy loss against the orbital separation r.
     """
     
-    r1 = np.array(r1) ; r2 = np.array(r2)
-    dEdt1 = np.array(dEdt1) ; dEdt2 = np.array(dEdt2) ; dEdt3 = np.array(dEdt3) ; dEdt4 = np.array(dEdt4)
+    r1 = np.array(r1) 
+    r2 = np.array(r2)
+    dEdt1 = np.array(dEdt1) 
+    dEdt2 = np.array(dEdt2) 
+    dEdt3 = np.array(dEdt3) 
+    dEdt4 = np.array(dEdt4)
     
-    fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout = True)
+    # Find the index within sensitivity range for r1 and r2
+    idx_r1 = np.where(np.isclose(r1, 0.2, atol=sensitivity))[0][0]
+    idx_r2 = np.where(np.isclose(r2, 0.2, atol=sensitivity))[0][0]
+    
+    fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout=True)
     
     ax = axs[0][0]
-    ax.plot(r1[:-2], dEdt1[:-2], color="black")
-    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
+    ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
+    ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
-    
+
     ax = axs[1][0]
-    ax.plot(r2[:-2], dEdt2[:-2], color="black")
-    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
+    ax.plot(r2[:idx_r2], dEdt2[:idx_r2], color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
+    ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
-    
+
     ax = axs[0][1]
-    ax.plot(r1[:-2], dEdt3[:-2], color="black")
-    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{GW}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
-    
+    ax.plot(r1[:idx_r1], dEdt3[:idx_r1], color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
+    ax.set_ylabel(r"$\dot{E}_{GW}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
+
     ax = axs[1][1]
-    ax.plot(r2[:-2], dEdt4[:-2], color="black")
-    ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
+    ax.plot(r2[:idx_r2], dEdt4[:idx_r2], color="black")
+    ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
+    ax.set_ylabel(r"$\dot{E}_{GW}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     
 def plot_forces(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F, m, Mwd, MMS, RMS):
     
@@ -976,19 +1001,25 @@ def plot_F(R1, R2, F, type):
     ax.set_ylabel(fr"$F_{{{type}}}$ [$R_{{\odot}}\cdot days^{{-2}}$]")
     ax.set_yscale("log")
     
-def plot_E_dot_num(r1, r2, dEdt1, dEdt2):
+def plot_E_dot_num(r1, r2, dEdt1, dEdt2, sensitivity=1e-4):
     
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
     
+    # Find the index within sensitivity range for r1 and r2
+    idx_r1 = np.where(np.isclose(r1, 0.2, atol=sensitivity))[0][0]
+    idx_r2 = np.where(np.isclose(r2, 0.2, atol=sensitivity))[0][0]
+
     ax = axs[0]
-    ax.plot(r1, dEdt1, color="black")
+    ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
+    ax.set_xlim(0.2, r1[0])
     
     ax = axs[1]
-    ax.plot(r2, dEdt2, color="black")
+    ax.plot(r2[:idx_r2], dEdt2[:idx_r2], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
+    ax.set_xlim(0.2, r2[0])
 
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.

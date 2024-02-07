@@ -153,7 +153,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 1.02 ; sensitivity2 = 6*R2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 1.02 ; sensitivity2 = 0.2
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
@@ -386,7 +386,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.4 ; sensitivity2 = 6*R2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.6 ; sensitivity2 = 0.2
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
@@ -513,7 +513,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.65 ; sensitivity2 = 6*R2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.65 ; sensitivity2 = 0.2
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
@@ -640,7 +640,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.7 ; sensitivity2 = 6*R2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.95 ; sensitivity2 = 0.2
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
