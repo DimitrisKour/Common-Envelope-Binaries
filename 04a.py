@@ -26,7 +26,7 @@ def F(r, phi, vr, vphi, GB=False):
     a = 2*np.pi*(G**2)*m2*rho(r) / (v**3)
     
     if (Mach<1):
-        return a*np.log((1+Mach)/(1-Mach)*np.exp(-2*Mach))
+        return a*np.log(((1+Mach)/(1-Mach))*np.exp(-2*Mach))
     else:
         return a*np.log(Lambda**2 - ((Lambda**2)/(Mach**2)))
 

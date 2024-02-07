@@ -25,7 +25,7 @@ def F(r, phi, vr, vphi, GB=False):
     a = 2*np.pi*(G**2)*m2*rho(r) / (v**3)
     
     if (Mach<1):
-        return a*np.log((1+Mach)/(1-Mach)*np.exp(-2*Mach))
+        return a*np.log(((1+Mach)/(1-Mach))*np.exp(-2*Mach))
     else:
         return a*np.log(Lambda**2 - ((Lambda**2)/(Mach**2)))
 
@@ -633,8 +633,7 @@ plt.close()
 
 time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
-plt.savefig("04b - 41.pdf", dpi=600) 
-plt.savefig("04b - 41.png", dpi=600)
+saver.save_last_figure(fig_folder)
 plt.close() 
 
 angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
