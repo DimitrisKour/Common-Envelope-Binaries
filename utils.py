@@ -1004,22 +1004,20 @@ def plot_F(R1, R2, F, type):
 def plot_E_dot_num(r1, r2, dEdt1, dEdt2, sensitivity=1e-4):
     
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
-    
+
     # Find the index within sensitivity range for r1 and r2
     idx_r1 = np.where(np.isclose(r1, 0.2, atol=sensitivity))[0][0]
     idx_r2 = np.where(np.isclose(r2, 0.2, atol=sensitivity))[0][0]
-
+    
     ax = axs[0]
     ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
-    ax.set_xlim(0.2, r1[0])
     
     ax = axs[1]
     ax.plot(r2[:idx_r2], dEdt2[:idx_r2], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
-    ax.set_xlim(0.2, r2[0])
 
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.
