@@ -3,15 +3,14 @@ Contains all necessary utility functions to solve systems of 4 ODEs.
 Also contains some other utility and plotting function related to mechanics problems.
 """
 import os
-import subprocess
+import sys
 import pickle
 import numpy as np
 import scipy.signal as signal
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-from matplotlib.scale import SymmetricalLogScale
 from scipy.interpolate import PchipInterpolator
-from scipy.signal import savgol_filter
+# from scipy.signal import savgol_filter
 
 rcparams = {
            "savefig.bbox" : "tight",
@@ -915,7 +914,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
-def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-4):
+def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-3):
     """
     Plots the rate of energy loss against the orbital separation r.
     """
@@ -1130,7 +1129,14 @@ def save_terminal_output_to_file(folder_path, file_name='output.txt'):
         os.makedirs(folder_path)
 
     file_path = os.path.join(folder_path, file_name)
-    with open(file_path, 'w') as f:
-        # Run the current script and save the output to the file
-        result = subprocess.run(['python', os.path.basename(__file__)], stdout=subprocess.PIPE, text=True)
-        f.write(result.stdout)
+
+    # Redirect output to a file
+    stdout_origin = sys.stdout
+    sys.stdout = open(file_path, 'w')
+
+    # Execute the script
+    exec(open(os.path.basename(__file__)).read())
+
+    # Restore original stdout
+    sys.stdout.close()
+    sys.stdout = stdout_origin

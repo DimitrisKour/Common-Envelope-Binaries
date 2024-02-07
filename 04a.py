@@ -342,7 +342,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-1)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -727,13 +727,13 @@ plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot
 saver.save_last_figure(fig_folder)
 plt.close() 
 
-save_terminal_output_to_file(folder_path=folder_name)
-
 plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
             t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
             F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
 saver.save_last_figure(fig_folder)
 plt.close() 
+
+save_terminal_output_to_file(folder_path=folder_name)
 
 # -----------------------------------------------------------------------------------------
 # End of code.
