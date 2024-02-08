@@ -914,7 +914,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
-def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-3):
+def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-3, min_r=0.2, scatter=False):
     """
     Plots the rate of energy loss against the orbital separation r.
     """
@@ -926,20 +926,26 @@ def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-3):
     dEdt3 = np.array(dEdt3) 
     dEdt4 = np.array(dEdt4)
     
-    # Find the index within sensitivity range for r1 and r2
-    idx_r1 = np.where(np.isclose(r1, 0.2, atol=sensitivity))[0][0]
-    idx_r2 = np.where(np.isclose(r2, 0.2, atol=sensitivity))[0][0]
+    # Find the index within sensitivity range for r1 and r2.
+    idx_r1 = np.where(np.isclose(r1, min_r, atol=sensitivity))[0][0]
+    idx_r2 = np.where(np.isclose(r2, min_r, atol=sensitivity))[0][0]
     
     fig, axs = plt.subplots(2, 2, figsize=(10, 10), tight_layout=True)
     
     ax = axs[0][0]
-    ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")
+    if scatter:
+        ax.scatter(r1[:idx_r1], dEdt1[:idx_r1], color="black", s=1)
+    else:
+        ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
     ax.set_ylabel(r"$\dot{E}_{num}^{DP}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
 
     ax = axs[1][0]
-    ax.plot(r2[:idx_r2], dEdt2[:idx_r2], color="black")
+    if scatter:
+        ax.scatter(r2[:idx_r2], dEdt2[:idx_r2], color="black", s=1)
+    else:
+        ax.plot(r2[:idx_r2], dEdt2[:idx_r2], color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") 
     ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale('symlog')
@@ -1000,13 +1006,13 @@ def plot_F(R1, R2, F, type):
     ax.set_ylabel(fr"$F_{{{type}}}$ [$R_{{\odot}}\cdot days^{{-2}}$]")
     ax.set_yscale("log")
     
-def plot_E_dot_num(r1, r2, dEdt1, dEdt2, sensitivity=1e-4):
+def plot_E_dot_num(r1, r2, dEdt1, dEdt2, sensitivity=1e-3, min_r=0.2):
     
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
 
     # Find the index within sensitivity range for r1 and r2
-    idx_r1 = np.where(np.isclose(r1, 0.2, atol=sensitivity))[0][0]
-    idx_r2 = np.where(np.isclose(r2, 0.2, atol=sensitivity))[0][0]
+    idx_r1 = np.where(np.isclose(r1, min_r, atol=sensitivity))[0][0]
+    idx_r2 = np.where(np.isclose(r2, min_r, atol=sensitivity))[0][0]
     
     ax = axs[0]
     ax.plot(r1[:idx_r1], dEdt1[:idx_r1], color="black")

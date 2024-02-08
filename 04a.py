@@ -342,7 +342,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF, E_dot_GW_DP, E_dot_GW_RKF = dEdt(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF, m=m, Mwd=m2, MMS=m1, RMS=R1)
 
-plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-1)
+plot_energy_loss(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, dEdt3=E_dot_GW_DP, dEdt4=E_dot_GW_RKF, sensitivity=1e-1, scatter=True)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -386,7 +386,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.6 ; sensitivity2 = 0.2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 2.6 ; sensitivity2 = 0.5
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
@@ -513,7 +513,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.65 ; sensitivity2 = 0.2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.65 ; sensitivity2 = 1
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
@@ -640,7 +640,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.95 ; sensitivity2 = 0.2
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.95 ; sensitivity2 = 1
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
