@@ -6,7 +6,7 @@ from internal_structure import *
 
 def k2(n):
     """
-    Calculates the tidal love number of degree l=2 according to the work: 
+    Calculates the tidal love number of degree l=2 according to: 
     https://arxiv.org/abs/1709.02469
     """
     

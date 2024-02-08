@@ -420,7 +420,7 @@ saver.save_last_figure(fig_folder)
 plt.close() 
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 49.5 ; sensitivity2 = 5
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 49.5 ; sensitivity2 =49.5
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,
@@ -780,6 +780,8 @@ plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
             F=F_plot, m=m, Mwd=m2, MMS=m1, RMS=R1)
 saver.save_last_figure(fig_folder)
 plt.close() 
+
+save_terminal_output_to_file(folder_path=folder_name)
 
 # -----------------------------------------------------------------------------------------
 # End of code.
