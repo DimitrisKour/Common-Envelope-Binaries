@@ -2,7 +2,9 @@ from waveforms import *
 from internal_structure import *
 from utils import *
 
-# Saves figures for MS - WD binaries.
+# -----------------------------------------------------------------------------------------
+# MS - WD binaries.
+# -----------------------------------------------------------------------------------------
 
 saver = FigureSaver()
 folder_name = "04a-Results" # Orbits are saved here.
@@ -38,7 +40,7 @@ saver.save_last_figure(fig_folder)
 plt.close()
 
 # -----------------------------------------------------------------------------------------
-# Solution 01a: Initial eccentricity e = 0.2 - M_{MS}=1.0.
+# Solution 01b: Initial eccentricity e = 0.2 - M_{MS}=1.0.
 # -----------------------------------------------------------------------------------------
 
 file_name = "04a - 04.pkl"
@@ -144,7 +146,9 @@ plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-# Saves figures for RG - WD binaries.
+# -----------------------------------------------------------------------------------------
+# RG - WD binaries.
+# -----------------------------------------------------------------------------------------
 
 saver = FigureSaver()
 folder_name = "04b-Results" # Orbits are saved here.
