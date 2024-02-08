@@ -590,7 +590,7 @@ Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
 max_t = 10000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 140 ; sensitivity2 = 10
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 140 ; sensitivity2 = 4
 
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(he_core_radius, 6*R2,
                                                        f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2,

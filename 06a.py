@@ -180,7 +180,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF = dEdt_tidal(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF)
 
-plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF)
+plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, sensitivity=1e-1)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -300,7 +300,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF = dEdt_tidal(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF)
 
-plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF)
+plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, sensitivity=1e-1)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -420,7 +420,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF = dEdt_tidal(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF)
 
-plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF)
+plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, sensitivity=1e-1)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -540,7 +540,7 @@ plt.close()
 
 E_dot_DP, E_dot_RKF = dEdt_tidal(t1=t_DP, r1=r_DP, E1=E_DP, t2=t_RKF, r2=r_RKF, E2=E_RKF)
 
-plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF)
+plot_E_dot_num(r1=r_DP, r2=r_RKF, dEdt1=E_dot_DP, dEdt2=E_dot_RKF, sensitivity=1e-1)
 saver.save_last_figure(fig_folder)
 plt.close()
 
