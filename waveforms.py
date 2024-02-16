@@ -5,13 +5,13 @@ Also contains some plotting functions for h_{+,x}(t) and \tilde{h}_{+,x}(f).
 from internal_structure import *
 from utils import *
 from scipy.signal import blackmanharris
-from scipy.integrate import quad
+from scipy.fft import rfft, rfftfreq
 
 # ----------------------------------------------------------------------------
 # Initial conditions inside the star - Circular conditions.
 # ----------------------------------------------------------------------------
 
-def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
+def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2):
     
     """
     Calculates gravitational waveforms using an FFT with optional Blackman-Harris window and zero-padding.
@@ -27,6 +27,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     - d: Distance to the source [kpc]
     - phi_n: Azimuthal angle of the source
     - theta_n: Polar angle of the source (inclination)
+    - dt: time-step [sec]
     - pad_factor: Factor determining the amount of zero-padding (default is 2)
 
     Returns:
@@ -41,15 +42,20 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
     # d will be given in kpc, but the orbits are calculated in R_{\odot}.
     kpc_to_Rsun = 4.435 * 1e10
     d *= kpc_to_Rsun
+
+    # Return in Hz.
+    days_rev_to_Hz = 1 / (24 * 60 * 60)
     
     # Turn all inputs into numpy arrays, except for m1, because an interpolated function is passed in.
     t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
     m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
     
-    # Interpolate orbits. This gives a more uniform representation of the orbital evolution (which was calculated adaptively).
+    # Interpolate orbits. This gives a uniform representation of the orbital evolution (which was calculated adaptively).
     r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    dt = 1 / (24 * 60 * 60) # Sample per Hz.
-    t = np.arange(t[0], t[-1] + dt, dt) 
+    dt *= 1 / (24 * 60 * 60) # given in days.
+    sample_rate = 1 / dt
+    N = int(sample_rate * t[-1])
+    t = np.linspace(t[0], t[-1], N)
     r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
     
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
@@ -89,32 +95,26 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, pad_factor=2):
                     )
 
     # Zero-padding.
-    hpt = np.pad(hpt_original, (0, int(len(hpt_original) * (pad_factor - 1))), mode="constant")
-    hxt = np.pad(hxt_original, (0, int(len(hxt_original) * (pad_factor - 1))), mode="constant")
+    hpt = np.pad(hpt_original, (0, int(N * (pad_factor - 1))), mode="constant")
+    hxt = np.pad(hxt_original, (0, int(N * (pad_factor - 1))), mode="constant")
 
     # Apply Blackman-Harris window to the original signals.
     window = blackmanharris(len(hpt)) 
     hpt *= window
     hxt *= window
     
-    # Calculate f, h_{+,x}(f) by applying an FFT.
-    N = len(hpt) 
-    dt = t[1] - t[0]
-    f = np.fft.rfftfreq(N, d=dt)
-    hpf = 2 * np.abs(np.fft.rfft(hpt, n=N)) / len(hpt_original)
-    hxf = 2 * np.abs(np.fft.rfft(hxt, n=N)) / len(hxt_original)
-    
-    # Return in Hz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
+    # Calculate f, \tilde{h}_{+,x}(f).
+    N_ = len(hpt) 
+    f = rfftfreq(N_, dt)
+    hpf = np.abs(rfft(hpt)) / np.sqrt(N_)
+    hxf = np.abs(rfft(hxt))  / np.sqrt(N_)
 
     return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
 
-def SNR(f, hp, hx,
-        d):
-
+def SNR(f, hp, hx, d):
     # Read data from lisasens.txt. (Sn^{double_sided} = 1/2 * Sn)
     data = np.loadtxt("lisasens.txt")
-    frequencies, Sn = data[:, 0], 2 * data[:, 1] # ????????
+    frequencies, Sn = data[:, 0], 2 * data[:, 1]  # Assuming lisasens.txt has two columns
 
     # Interpolate Sn with respect to frequencies. Then get a new Sn array with respect to f.
     Sn_interp = PchipInterpolator(frequencies, Sn)
@@ -123,12 +123,12 @@ def SNR(f, hp, hx,
     # Calculate integrand.
     integrand = 4 * (np.abs(hx)**2 + np.abs(hp)**2) / Sn
 
-    # Calculate SNR.
-    integral, _ = quad(lambda f: integrand, min(f), max(f))
+    # Calculate SNR using numerical integration
+    integral = np.trapz(integrand, f)
     snr = np.sqrt(integral)
 
-    print(f"Distance from the source: {d} kpc.")
-    print(f"Calculated SNR: {snr}")
+    print(f"\nDistance from the source: {d} kpc.")
+    print(f"Calculated SNR: {snr}\n")
 
     return snr
 
@@ -165,8 +165,9 @@ def plot_ht(t, hpt, hxt, mu, M, log=True, MS=True):
     if log == True:
         ax.set_xscale("symlog")
         ax.set_xticks(ax.get_xticks().tolist() + [0.0])
+    ylim = max(abs(lim) for lim in ax.get_ylim())
+    ax.set_ylim(-ylim, ylim)
     ax.legend(loc="upper left", frameon=False, handlelength=0)
-    ax.set_ylim(symmetric=True)
     ax.grid(False)
     
     ax = axs[1]
@@ -175,7 +176,8 @@ def plot_ht(t, hpt, hxt, mu, M, log=True, MS=True):
     if log == True:
         ax.set_xscale("symlog")
         ax.set_xticks(ax.get_xticks().tolist() + [0.0])
-    ax.set_ylim(symmetric=True)
+    ylim = max(abs(lim) for lim in ax.get_ylim())
+    ax.set_ylim(-ylim, ylim)
     ax.grid(False)
 
 # Deprecated. Only loglog scaling is used for the final plots.
@@ -240,7 +242,7 @@ def plot_hf_loglog(f, hpf, hxf, mu, M, MS=True):
         ax.plot(f, hpf, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
     ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$ [$\mathrm{Hz}^{-1}$]")
     ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.legend(loc="upper left", frameon=False, handlelength=0)
+    ax.legend(loc="best", frameon=False, handlelength=0)
     ax.grid(False)
     
     ax = axs[1]
@@ -304,6 +306,55 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     ax.plot(f_2, hc_2, label=r"$\mathcal{{M}}$ = {:.2f} $M_\odot$".format(M_chirp[1]), linewidth=1.4, color="crimson")
     ax.plot(f_3, hc_3, label=r"$\mathcal{{M}}$ = {:.2f} $M_\odot$".format(M_chirp[2]), linewidth=1.4, color="darkorange")
     ax.plot(f_4, hc_4, label=r"$\mathcal{{M}}$ = {:.2f} $M_\odot$".format(M_chirp[3]), linewidth=1.4, color="mediumpurple")
+
+    # Plot hn
+    ax.plot(frequencies, hn, "k--", label=r"LISA sensitivity", linewidth=1.4)
+
+    ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
+    ax.set_xscale("log") ; ax.set_yscale("log")
+    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
+    fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))
+    ax.grid(False)  
+
+def Sensitivity_Curve_single(f, hpf, hxf,
+                             M_chirp,
+                             lim1, lim2, lim3, lim4):
+    """
+    Plots sensitivity curves and gravitational waveforms for multiple sources.
+
+    Parameters:
+    - f (array): Frequency array.
+    - hpf (array): Waveform array for h_{+}.
+    - hxf: Waveform arrays for h_{\times}.
+    - M_chirp (float): Chirp mass.
+    - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
+
+    Note:
+    The function reads LISA sensitivity data from "lisasens.txt" and calculates
+    the characteristic strain hn for plotting. It then plots the gravitational
+    waveform hc of the source, as well as the LISA sensitivity curve.
+
+    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
+    where Sn is the noise spectral density.
+
+    The strains are plotted against frequency in log-log scale.
+    """
+    
+    # Read data from lisasens.txt.
+    data = np.loadtxt("lisasens.txt")
+    frequencies, Sn = data[:, 0], data[:, 1]
+    hn = np.sqrt(frequencies * Sn / 2)
+
+    # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
+    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
+    hf = np.sqrt(hpf**2 + hxf**2) 
+    hc = 2 * f * hf
+
+    # Plot.
+    fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)
+
+    # Plot hc_i with different colors and add text with chirp mass.
+    ax.plot(f, hc, label=r"$\mathcal{{M}}$ = {:.2f} $M_\odot$".format(M_chirp), linewidth=1.4, color="dodgerblue")
 
     # Plot hn
     ax.plot(frequencies, hn, "k--", label=r"LISA sensitivity", linewidth=1.4)
