@@ -162,12 +162,14 @@ plt.close()
 
 time_plots(t_e1=t_e1, t_e2=t_e2,
            t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
+           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP,
+           log=False)
 saver.save_last_figure(fig_folder)
 plt.close()
 
 time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
+                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP,
+                    log=False)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -186,7 +188,8 @@ plt.close()
 
 plot_F_tidal(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
              t2=t_RKF, r2=r_RKF, phi2=phi_RKF, vr2=vr_RKF, vphi2=vphi_RKF,
-             F_tidal=F_tidal, m=m, Mwd=m2, MMS=m1, RMS=R1, n=1.5)
+             F_tidal=F_tidal, m=m, Mwd=m2, MMS=m1, RMS=R1, n=1.5,
+             log=False)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -522,12 +525,14 @@ plt.close()
 
 time_plots(t_e1=t_e1, t_e2=t_e2,
            t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF,
-           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP)
+           t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP,
+           log=False)
 saver.save_last_figure(fig_folder)
 plt.close()
 
 time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
-                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP)
+                    t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP,
+                    log=False)
 saver.save_last_figure(fig_folder)
 plt.close()
 

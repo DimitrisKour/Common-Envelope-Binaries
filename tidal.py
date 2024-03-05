@@ -83,7 +83,8 @@ def dEdt_tidal(t1, r1, E1, t2, r2, E2):
     
     return dEdt1, dEdt2
     
-def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m, Mwd, MMS, RMS, n=1.5):
+def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m, Mwd, MMS, RMS, n=1.5,
+                 log=True):
     
     """
     Plots the norm of the gravitational attraction force and the GDF coefficient F.
@@ -95,9 +96,15 @@ def plot_F_tidal(t1, r1, phi1, vr1, vphi1, t2, r2, phi2, vr2, vphi2, F_tidal, m,
     fig, axs = plt.subplots(1, 2, figsize=(12, 6), tight_layout = True)
     
     ax = axs[0]
-    ax.plot(t1, F_tidal(t1, r1, phi1, vr1, vphi1, m, Mwd, MMS, RMS, n=1.5), color="black")
-    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
+    ax.plot(t1 - t1[-1], F_tidal(t1, r1, phi1, vr1, vphi1, m, Mwd, MMS, RMS, n=1.5), color="black")
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{DP}$ [$R_{\odot}\cdot days^{-2}$]")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])
     
     ax = axs[1]
-    ax.plot(t2, F_tidal(t2, r2, phi2, vr2, vphi2, m, Mwd, MMS, RMS, n=1.5), color="black")
-    ax.set_xlabel(r"$t$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
+    ax.plot(t2 - t2[-1], F_tidal(t2, r2, phi2, vr2, vphi2, m, Mwd, MMS, RMS, n=1.5), color="black")
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$F_{tidal}^{RKF}$ [$R_{\odot}\cdot days^{-2}$]")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])

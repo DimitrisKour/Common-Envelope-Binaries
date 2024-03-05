@@ -114,7 +114,7 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2):
 def SNR(f, hp, hx, d):
     # Read data from lisasens.txt. (Sn^{double_sided} = 1/2 * Sn)
     data = np.loadtxt("lisasens.txt")
-    frequencies, Sn = data[:, 0], 2 * data[:, 1]  # Assuming lisasens.txt has two columns
+    frequencies, Sn = data[:, 0], data[:, 1]  # Assuming lisasens.txt has two columns
 
     # Interpolate Sn with respect to frequencies. Then get a new Sn array with respect to f.
     Sn_interp = PchipInterpolator(frequencies, Sn)
@@ -224,7 +224,7 @@ def plot_hf_loglog(f, hpf, hxf, mu, M, MS=True):
     - f (array): Frequency array.
     - hpf (array): Waveform array for h_{+}.
     - hxf (array): Waveform array for h_{\times}.
-    - mu (float): Mass ratio.
+    - mu (float): Reduced mass.
     - M (float): Total mass.
     - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
     """
@@ -249,6 +249,68 @@ def plot_hf_loglog(f, hpf, hxf, mu, M, MS=True):
     ax.plot(f, hxf, color="black")
     ax.set_xlabel(r"Frequency $[\mathrm{Hz}$]") ; ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$ [$\mathrm{Hz}^{-1}$]")
     ax.set_xscale("log") ; ax.set_yscale("log") 
+    ax.grid(False)
+
+def plot_hf_loglog_comparison(f_1, hpf_1, hxf_1,
+                              f_2, hpf_2, hxf_2,
+                              mu, M, MS=True):
+    """
+    Plots the waveforms h_{+,x}(f) against frequency using a log-log scale.
+
+    Parameters:
+    - f_1 (array): Frequency array for orbits excluding tides.
+    - f_2 (array): Frequency array for orbits including tides.
+    - hpf_1 (array): Waveform array for h_{+} for orbits excluding tides.
+    - hpf_2 (array): Waveform array for h_{+} for orbits including tides.
+    - hxf_1 (array): Waveform array for h_{\times} for orbits excluding tides.
+    - hxf_2 (array): Waveform array for h_{\times} for orbits including tides.
+    - mu (float): Reduced mass.
+    - M (float): Total mass.
+    - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
+    """
+
+    # Finding common frequency range
+    min_freq = max(min(f_1), min(f_2))
+    max_freq = min(max(f_1), max(f_2))
+
+    # Masking the data within the common frequency range
+    mask_1 = (f_1 >= min_freq) & (f_1 <= max_freq)
+    mask_2 = (f_2 >= min_freq) & (f_2 <= max_freq)
+
+    f_masked_1 = f_1[mask_1]
+    f_masked_2 = f_2[mask_2]
+    hpf_1_masked = hpf_1[mask_1]
+    hxf_1_masked = hxf_1[mask_1]
+    hpf_2_masked = hpf_2[mask_2]
+    hxf_2_masked = hxf_2[mask_2]
+
+    # Chirp mass calculation.
+    M_chirp = (mu**(3/5)) * (M**(2/5))
+    
+    # Plot.
+    fig, axs = plt.subplots(2, 1, figsize=(10, 8), tight_layout=True)
+    
+    ax = axs[0]
+    if MS:
+        ax.plot(f_masked_1, hpf_1_masked, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+        ax.plot(f_masked_2, hpf_2_masked, color="red")
+    else:
+        ax.plot(f_masked_1, hpf_1_masked, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+        ax.plot(f_masked_2, hpf_2_masked, color="red")
+    ax.set_xlabel(r"Frequency $[\mathrm{Hz}]$") 
+    ax.set_ylabel(r"$|\tilde{h}_{+}(f)|$ [$\mathrm{Hz}^{-1}$]")
+    ax.set_xscale("log") 
+    ax.set_yscale("log")
+    ax.legend(loc="best", frameon=False, handlelength=0)
+    ax.grid(False)
+    
+    ax = axs[1]
+    ax.plot(f_masked_1, hxf_1_masked, color="black")
+    ax.plot(f_masked_2, hxf_2_masked, color="red")
+    ax.set_xlabel(r"Frequency $[\mathrm{Hz}]$") 
+    ax.set_ylabel(r"$|\tilde{h}_{\times}(f)|$ [$\mathrm{Hz}^{-1}$]")
+    ax.set_xscale("log") 
+    ax.set_yscale("log") 
     ax.grid(False)
 
 def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,

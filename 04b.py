@@ -646,8 +646,6 @@ plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
 saver.save_last_figure(fig_folder)
 plt.close() 
 
-save_terminal_output_to_file(folder_path=folder_name)
-
 # ------------------------------------------------------------------------------------------
 # Solution 05a: Initial conditions for circular Keplerian orbit - M_{GB}=5.0 - M_{WD} = 0.6.
 # ------------------------------------------------------------------------------------------
