@@ -221,7 +221,6 @@ time_plots(t_e1=t_e1, t_e2=t_e2,
            log=False)
 saver.save_last_figure(fig_folder) 
 plt.close()
-plt.show()
 
 time_velocity_plots(t_1=t_RKF, r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF, E_1=E_RKF, e_1=e_RKF, v_1=v_RKF,
                     t_2=t_DP, r_2=r_DP, phi_2=phi_DP, vr_2=vr_DP, vphi_2=vphi_DP, E_2=E_DP, e_2=e_DP, v_2=v_DP,

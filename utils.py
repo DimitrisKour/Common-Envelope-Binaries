@@ -1087,6 +1087,38 @@ def plot_E_dot_num(r1, r2, dEdt1, dEdt2, sensitivity=1e-3, min_r=0.2):
     ax.set_xlabel(r"$r$ [$R_{\odot}$]") ; ax.set_ylabel(r"$\dot{E}_{num}^{RKF}$ [$M_{\odot}\cdot R_{\odot}^{2}\cdot days^{-3}$]")
     ax.set_yscale("symlog")
 
+def plot_compiled_orbits(x_1, y_1,
+                         x_2, y_2,
+                         x_3, y_3,
+                         x_4, y_4,
+                         M):
+    
+    fig, axs = plt.subplots(2, 2, figsize=(12, 11), tight_layout=True)
+
+    ax = axs[0][0]
+    ax.plot(x_1, y_1, color="black")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]")
+    ax.set_ylabel(r"$y$ [$R_{\odot}$]")
+    ax.set_title(r"$M_{MS}$=" + str(M) + r"$M_{\odot}$, no tides")
+
+    ax = axs[0][1]
+    ax.plot(x_2, y_2, color="black")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]")
+    ax.set_ylabel(r"$y$ [$R_{\odot}$]")
+    ax.set_title(r"$M_{MS}$=" + str(M) + r"$M_{\odot}$, with tides")
+
+    ax = axs[1][0]
+    ax.plot(x_3, y_3, color="black")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]")
+    ax.set_ylabel(r"$y$ [$R_{\odot}$]")
+    ax.set_title(r"$M_{RG}$=" + str(M) + r"$M_{\odot}$, no tides")
+
+    ax = axs[1][1]
+    ax.plot(x_4, y_4, color="black")
+    ax.set_xlabel(r"$x$ [$R_{\odot}$]")
+    ax.set_ylabel(r"$y$ [$R_{\odot}$]")
+    ax.set_title(r"$M_{RG}$=" + str(M) + r"$M_{\odot}$, with tides")
+
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.
 # ----------------------------------------------------------------------------
@@ -1158,11 +1190,11 @@ class FigureSaver:
         if not os.path.exists(folder_name):
             os.makedirs(folder_name)
 
-        file_name = f"{folder_name} - {str(self.figure_count).zfill(2)}"
+        file_name = f"{str(self.figure_count).zfill(2)}"
         
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=600)
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=100)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=100)
 
         self.figure_count += 1  # Increment the figure count
 
@@ -1177,8 +1209,8 @@ class FigureSaverSensitivity:
         file_name = f"{str(self.figure_count).zfill(2)}"
         
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=600)
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=600)
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=100)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=100)
 
         self.figure_count += 1  # Increment the figure count
         
