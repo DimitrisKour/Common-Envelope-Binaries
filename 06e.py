@@ -3,7 +3,7 @@ from internal_structure import *
 from utils import *
 from tidal import *
 
-# Waveforms after including a Love potential.
+# Waveform comparisons between non-tidal and tidal interactions.
 
 # time-step in seconds.
 dt = 10
