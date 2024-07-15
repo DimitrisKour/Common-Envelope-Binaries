@@ -180,6 +180,49 @@ def plot_ht(t, hpt, hxt, mu, M, log=True, MS=True):
     ax.set_ylim(-ylim, ylim)
     ax.grid(False)
 
+def plot_ht_ecc(t, hpt, hxt, mu, M, log=True, MS=True):
+    """
+    Plot the waveforms h_{+,x}(t) against time (for eccentric orbits, interpolations not needed).
+
+    Parameters:
+    - t (array): Time array.
+    - hpt (array): Waveform array for h_{+}.
+    - hxt (array): Waveform array for h_{\times}.
+    - mu (float): Mass ratio.
+    - M (float): Total mass.
+    - log (bool, optional): Whether to use a logarithmic scale on the x-axis. Default is True.
+    - MS (bool, optional): If True, label the y-axis with WDMS; otherwise, label with WDRG. Default is True.
+    """
+
+    # Chirp mass calculation.
+    M_chirp = (mu**(3/5)) * (M**(2/5))
+    
+    fig, axs = plt.subplots(2, 1, figsize=(10,8), tight_layout = True)
+    
+    ax = axs[0]
+    if MS == True:
+        ax.plot(t - t[-1], hpt, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDMS}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    else:
+        ax.plot(t - t[-1], hpt, color="black", label=r"$\mathcal{{M}}_{{\mathrm{{WDRG}}}}$ = {:.2f} $M_\odot$".format(M_chirp))
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$h_{+}(t)$")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])
+    ylim = max(abs(lim) for lim in ax.get_ylim())
+    ax.set_ylim(-ylim, ylim)
+    ax.legend(loc="upper left", frameon=False, handlelength=0)
+    ax.grid(False)
+    
+    ax = axs[1]
+    ax.plot(t - t[-1], hxt, color="black")
+    ax.set_xlabel(r"$t-t_{*}$ [$days$]") ; ax.set_ylabel(r"$h_{\times}(t)$")
+    if log == True:
+        ax.set_xscale("symlog")
+        ax.set_xticks(ax.get_xticks().tolist() + [0.0])
+    ylim = max(abs(lim) for lim in ax.get_ylim())
+    ax.set_ylim(-ylim, ylim)
+    ax.grid(False)
+
 # Deprecated. Only loglog scaling is used for the final plots.
 # def plot_hf(f, hpf, hxf, mu, M, MS=True):
 #     """
