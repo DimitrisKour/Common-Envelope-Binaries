@@ -4,7 +4,7 @@ from utils import *
 from tidal import *
 
 # time-step in seconds.
-dt = 10
+dt = 5
 
 # plotting limits
 lim1=1e-5 ; lim2=1e-1 ; lim3=1e-26 ; lim4=1e-15
@@ -317,6 +317,60 @@ fig, axs = plt.subplots(2, 2, figsize=(12, 11), tight_layout=True)
 data = np.loadtxt("lisasens.txt")
 frequencies, Sn = data[:, 0], data[:, 1]
 hn = np.sqrt(frequencies * Sn / 2)
+
+factor = 5
+
+# Downsample frequencies:
+f_1_1 = downsample(f_1_1, factor=factor)
+f_2_1 = downsample(f_2_1, factor=factor)
+f_3_1 = downsample(f_3_1, factor=factor)
+f_4_1 = downsample(f_4_1, factor=factor)
+f_1_2 = downsample(f_1_2, factor=factor)
+f_2_2 = downsample(f_2_2, factor=factor)
+f_3_2 = downsample(f_3_2, factor=factor)
+f_4_2 = downsample(f_4_2, factor=factor)
+f_1_3 = downsample(f_1_3, factor=factor)
+f_2_3 = downsample(f_2_3, factor=factor)
+f_3_3 = downsample(f_3_3, factor=factor)
+f_4_3 = downsample(f_4_3, factor=factor)
+f_1_4 = downsample(f_1_4, factor=factor)
+f_2_4 = downsample(f_2_4, factor=factor)
+f_3_4 = downsample(f_3_4, factor=factor)
+f_4_4 = downsample(f_4_4, factor=factor)
+
+# Downsample strains:
+hpf_1_1 = downsample(hpf_1_1, factor=factor)
+hpf_2_1 = downsample(hpf_2_1, factor=factor)
+hpf_3_1 = downsample(hpf_3_1, factor=factor)
+hpf_4_1 = downsample(hpf_4_1, factor=factor)
+hpf_1_2 = downsample(hpf_1_2, factor=factor)
+hpf_2_2 = downsample(hpf_2_2, factor=factor)
+hpf_3_2 = downsample(hpf_3_2, factor=factor)
+hpf_4_2 = downsample(hpf_4_2, factor=factor)
+hpf_1_3 = downsample(hpf_1_3, factor=factor)
+hpf_2_3 = downsample(hpf_2_3, factor=factor)
+hpf_3_3 = downsample(hpf_3_3, factor=factor)
+hpf_4_3 = downsample(hpf_4_3, factor=factor)
+hpf_1_4 = downsample(hpf_1_4, factor=factor)
+hpf_2_4 = downsample(hpf_2_4, factor=factor)
+hpf_3_4 = downsample(hpf_3_4, factor=factor)
+hpf_4_4 = downsample(hpf_4_4, factor=factor)
+hxf_1_1 = downsample(hxf_1_1, factor=factor)
+hxf_2_1 = downsample(hxf_2_1, factor=factor)
+hxf_3_1 = downsample(hxf_3_1, factor=factor)
+hxf_4_1 = downsample(hxf_4_1, factor=factor)
+hxf_1_2 = downsample(hxf_1_2, factor=factor)
+hxf_2_2 = downsample(hxf_2_2, factor=factor)
+hxf_3_2 = downsample(hxf_3_2, factor=factor)
+hxf_4_2 = downsample(hxf_4_2, factor=factor)
+hxf_1_3 = downsample(hxf_1_3, factor=factor)
+hxf_2_3 = downsample(hxf_2_3, factor=factor)
+hxf_3_3 = downsample(hxf_3_3, factor=factor)
+hxf_4_3 = downsample(hxf_4_3, factor=factor)
+hxf_1_4 = downsample(hxf_1_4, factor=factor)
+hxf_2_4 = downsample(hxf_2_4, factor=factor)
+hxf_3_4 = downsample(hxf_3_4, factor=factor)
+hxf_4_4 = downsample(hxf_4_4, factor=factor)
 
 ax = axs[0][0]
 

@@ -1119,6 +1119,10 @@ def plot_compiled_orbits(x_1, y_1,
     ax.set_ylabel(r"$y$ [$R_{\odot}$]")
     ax.set_title(r"$M_{RG}$=" + str(M) + r"$M_{\odot}$, with tides")
 
+def downsample(x, factor=3):
+    """Downsample the data by taking every `factor`-th point."""
+    return x[::factor]
+
 # ----------------------------------------------------------------------------
 # Saving and retrieving python lists.
 # ----------------------------------------------------------------------------
