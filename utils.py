@@ -20,7 +20,7 @@ rcparams = {
            "legend.fontsize" : 16,
            "legend.loc" : "upper right",
            "mathtext.fontset" : "stix",
-           "text.usetex" : False,
+           "text.usetex" : True,
 
            # Set x axis
            "xtick.direction" : "in",
