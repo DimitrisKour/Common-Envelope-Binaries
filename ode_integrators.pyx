@@ -1,3 +1,4 @@
+import time
 import numpy as np
 cimport numpy as np
 cimport cython
@@ -11,6 +12,8 @@ def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4,
     Performs the Dormand - Prince method for a system of 4 ODEs.
     Returns the lists x, y1, y2, y3, y4.
     """
+
+    start_time = time.time()
     
     cdef double h, temp1, temp2, temp3, temp4
     cdef np.ndarray[np.float64_t, ndim=1] y1 = np.array([y1i], dtype=np.float64)
@@ -110,12 +113,20 @@ def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4,
         y4 = np.append(y4, temp4)
         
         x = np.append(x, x[-1] + h)
+    
+    # End timing
+    end_time = time.time()
+    
+    # Print elapsed time
+    print(f"DP Integration lasted {end_time - start_time:.4f} seconds")
         
     return x, y1, y2, y3, y4
 
 def RKF_system_4_cython(double R1, double R2, f1, f2, f3, f4, double h1, double h2, 
                  double x0, double xf, double y1i, double y2i, double y3i, double y4i, 
                  double sensitivity1, double sensitivity2, bint GB=False):
+
+    start_time = time.time()
     
     cdef np.ndarray[double, ndim=1] y1 = np.array([y1i], dtype=np.float64)
     cdef np.ndarray[double, ndim=1] y2 = np.array([y2i], dtype=np.float64)
@@ -223,6 +234,13 @@ def RKF_system_4_cython(double R1, double R2, f1, f2, f3, f4, double h1, double 
         y4 = np.append(y4, temp4)
         
         x = np.append(x, x[-1] + h)
+
+    
+    # End timing
+    end_time = time.time()
+    
+    # Print elapsed time
+    print(f"RKF Integration lasted {end_time - start_time:.4f} seconds")
         
     return x, y1, y2, y3, y4
 
