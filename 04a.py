@@ -1,7 +1,9 @@
 from internal_structure import *
 from utils import *
 from ode_integrators import *
+import time
 
+start_time = time.time()
 
 # Necessary initializations to save figures automatically.
 saver = FigureSaver()
@@ -736,7 +738,9 @@ plot_forces(t1=t_DP, r1=r_DP, phi1=phi_DP, vr1=vr_DP, vphi1=vphi_DP,
 saver.save_last_figure(fig_folder)
 plt.close() 
 
-save_terminal_output_to_file(folder_path=folder_name)
+end_time = time.time()
+
+print(f"Total runtime: {end_time - start_time:.4f} seconds")
 
 # -----------------------------------------------------------------------------------------
 # End of code.
