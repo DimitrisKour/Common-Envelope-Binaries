@@ -942,7 +942,7 @@ def angle_plots(t_phi_min_1, t_phi_max_1,
     #ax.set_xscale("log") ; ax.xaxis.set_ticks(xticks)
     ax.legend(handlelength=1.5, loc="best")
     
-def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-3, min_r=0.2, scatter=False):
+def plot_energy_loss(r1, r2, dEdt1, dEdt2, dEdt3, dEdt4, sensitivity=1e-2, min_r=0.2, scatter=False):
     """
     Plots the rate of energy loss against the orbital separation r.
     """
