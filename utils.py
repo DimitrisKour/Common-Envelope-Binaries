@@ -5,6 +5,7 @@ Also contains some other utility and plotting function related to mechanics prob
 import os
 import sys
 import pickle
+import time
 import numpy as np
 import scipy.signal as signal
 import matplotlib as mpl
@@ -148,6 +149,8 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
     Performs the Dormand - Prince method for a system of 4 ODEs.
     Returns the lists x, y1, y2, y3, y4.
     """
+
+    start_time = time.time()
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
@@ -223,6 +226,12 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
 
+    # End timing
+    end_time = time.time()
+    
+    # Print elapsed time
+    print(f"DP Integration lasted {end_time - start_time:.4f} seconds")
+
     return x, y1, y2, y3, y4
 
 def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
@@ -231,6 +240,8 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
     Performs the Runge - Kutta - Fehlberg method for a system of 4 ODEs.
     Returns the lists x, y1, y2, y3, y4.
     """
+
+    start_time = time.time()
     
     y1 = np.array([y1i]) ; y2 = np.array([y2i]) ; y3 = np.array([y3i]) ; y4 = np.array([y4i])
     x = np.array([x0])
@@ -317,6 +328,12 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
         y2 = np.append(y2, temp2)
         y3 = np.append(y3, temp3)
         y4 = np.append(y4, temp4)
+
+    # End timing
+    end_time = time.time()
+    
+    # Print elapsed time
+    print(f"RKF Integration lasted {end_time - start_time:.4f} seconds")
         
     return x, y1, y2, y3, y4
 
