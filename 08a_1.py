@@ -174,6 +174,3 @@ angle_plots(t_phi_min_1=t_phi_min_RKF, t_phi_max_1=t_phi_max_RKF,
             phi_max_1=phi_max_RKF, phi_min_1=phi_min_RKF,
             phi_max_2=phi_max_DP, phi_min_2=phi_min_DP)
 saver.save_last_figure(fig_folder)
-plt.close()
-
-save_terminal_output_to_file(folder_path=folder_name)
