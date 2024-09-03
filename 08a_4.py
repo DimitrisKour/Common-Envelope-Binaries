@@ -93,40 +93,20 @@ R2 = R_WD(m2)
 print(f"Main Sequence Star Radius: {R1:.3f} [Rsun], White Dwarf Radius: {R2:.3f} [Rsun], Main Sequence Star Surface Temperature: {T(R1):.3f} [K].")
 
 r0 = R1 - R2 ; phi0 = 0
-vr0 = 0 ; vphi0 = 1.05 * np.sqrt((G * (M + lambda1*m2) / (r0**3)))
+vr0 = 0 ; vphi0 = 1.01 * np.sqrt((G * (M + lambda1*m2) / (r0**3)))
 Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
 max_t = 100000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-3 ; h2 = 1e-4 ; sensitivity1 = 3.95 ; sensitivity2 = 1.4
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-5; h2 = 1e-5 ; sensitivity1 = 3.95 ; sensitivity2 = 1.4
 
-t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = RKF_system_4(R1, 2*R2,
-                                                       f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
+file_name = "08a - 07.pkl"
+t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
 print(f"Orbital evolution lasted for t = {t_RKF[-1]:.5F} days.")
 
-data_dict = {
-    "t_RKF": t_RKF,
-    "r_RKF": r_RKF,
-    "phi_RKF": phi_RKF,
-    "vr_RKF": vr_RKF,
-    "vphi_RKF": vphi_RKF
-}
-file_name = "08a - 07.pkl"
-save_data_to_file(data_dict, folder_name, file_name)
-
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
-                                                             f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
-print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
-
-data_dict = {
-    "t_DP": t_DP,
-    "r_DP": r_DP,
-    "phi_DP": phi_DP,
-    "vr_DP": vr_DP,
-    "vphi_DP": vphi_DP
-}
 file_name = "08a - 08.pkl"
-save_data_to_file(data_dict, folder_name, file_name)
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
+print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
 x_RKF, y_RKF, x_DP, y_DP, x1_RKF, x2_RKF, y1_RKF, y2_RKF, x1_DP, x2_DP, y1_DP, y2_DP = \
 get_x_y_coordinates(r_1=r_RKF, phi_1=phi_RKF, vr_1=vr_RKF, vphi_1=vphi_RKF,
