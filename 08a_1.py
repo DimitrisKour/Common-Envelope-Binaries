@@ -98,7 +98,7 @@ Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
 max_t = 100000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-5 ; h2 = 1e-5 ; sensitivity1 = 1.02 ; sensitivity2 = 0.7
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-6 ; h2 = 1e-6 ; sensitivity1 = 1.02 ; sensitivity2 = 0.7
 
 file_name = "08a - 01.pkl"
 t_RKF, r_RKF, phi_RKF, vr_RKF, vphi_RKF = load_data_from_file(folder_name, file_name)
