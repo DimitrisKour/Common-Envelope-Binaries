@@ -143,7 +143,7 @@ rHp = 10 * 10**(-12) * 1.4367816091954e-9
 
 #     return x, y[:, 0], y[:, 1], y[:, 2], y[:, 3]
 
-def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
+def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False):
     
     """
     Performs the Dormand - Prince method for a system of 4 ODEs.
@@ -156,7 +156,7 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
     x = np.array([x0])
 
     while x[-1] < xf:
-        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else h3
             
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h * f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -234,7 +234,7 @@ def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3
 
     return x, y1, y2, y3, y4
 
-def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, GB=False):
+def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False):
     
     """
     Performs the Runge - Kutta - Fehlberg method for a system of 4 ODEs.
@@ -247,7 +247,7 @@ def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf, y1i, y2i, y3i, y4i, sen
     x = np.array([x0])
     
     while x[-1] < xf:
-        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else h3
             
         k1 = h*f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h*f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
