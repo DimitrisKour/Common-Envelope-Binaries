@@ -17,6 +17,7 @@ folder_name = "06a-Results"
 fig_folder = "06a-Waveforms/Sensitivity"
 
 M_chirp = []
+d=7
 
 # M_{MS} = 1.0 - M_{WD} = 1.0
 
@@ -35,9 +36,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr1 = SNR(f_1, hpf_1, hxf_1,
-           d=10)
+           d=d)
 
 # M_{MS} = 3.0 - M_{WD} = 1.0
 
@@ -56,9 +57,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06a - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr2 = SNR(f_2, hpf_2, hxf_2,
-           d=10)
+           d=d)
 
 # M_{MS} = 5.0 - M_{WD} = 1.0
 
@@ -77,9 +78,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr3 = SNR(f_3, hpf_3, hxf_3,
-           d=10)
+           d=d)
 
 # M_{MS} = 10.0 - M_{WD} = 1.0
 
@@ -98,9 +99,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_4, hpt_4, hxt_4, f_4, hpf_4, hxf_4 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_4, hpt_4, hxt_4, f_4, hpf_4, hxf_4 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr4 = SNR(f_4, hpf_4, hxf_4,
-           d=10)
+           d=d)
 
 # Sensitivity Curves
 
@@ -141,9 +142,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_1, hpt_1, hxt_1, f_1, hpf_1, hxf_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr1 = SNR(f_1, hpf_1, hxf_1,
-           d=10)
+           d=d)
 
 # M_{GB} = 3.0 - M_{WD} = 1.0
 
@@ -163,9 +164,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_2, hpt_2, hxt_2, f_2, hpf_2, hxf_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr2 = SNR(f_2, hpf_2, hxf_2,
-           d=10)
+           d=d)
 
 # M_{GB} = 5.0 - M_{WD} = 1.0
 
@@ -185,9 +186,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_3, hpt_3, hxt_3, f_3, hpf_3, hxf_3 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr3 = SNR(f_3, hpf_3, hxf_3,
-           d=10)
+           d=d)
 
 # M_{GB} = 10.0 - M_{WD} = 1.0
 
@@ -207,9 +208,9 @@ M_chirp.append((mu**(3/5)) * (M**(2/5)))
 
 file_name = "06b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t_4, hpt_4, hxt_4, f_4, hpf_4, hxf_4 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_4, hpt_4, hxt_4, f_4, hpf_4, hxf_4 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 snr4 = SNR(f_4, hpf_4, hxf_4,
-           d=10)
+           d=d)
 
 # Sensitivity Curves
 
@@ -238,17 +239,17 @@ m2 = 0.6 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> M_{GB}, m2 -> M_{WD}
 
 M_chirp = (mu**(3/5)) * (M**(2/5))
 
-file_name = "06b - 10.pkl"
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
-t, hpt, hxt, f, hpf, hxf = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
-snr = SNR(f, hpf, hxf,
-           d=10)
+# file_name = "06b - 10.pkl"
+# t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
+# t, hpt, hxt, f, hpf, hxf = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
+# snr = SNR(f, hpf, hxf,
+#            d=d)
 
-Sensitivity_Curve_single(f, hpf, hxf,
-                         M_chirp,
-                         lim1=1e-5, lim2=1e-1, lim3=1e-26, lim4=1e-15)
-saver.save_last_figure(fig_folder)
-plt.show()
+# Sensitivity_Curve_single(f, hpf, hxf,
+#                          M_chirp,
+#                          lim1=1e-5, lim2=1e-1, lim3=1e-26, lim4=1e-15)
+# saver.save_last_figure(fig_folder)
+# plt.show()
 
 # -----------------------------------------------------------------------------------------
 # End of code.

@@ -8,6 +8,8 @@ from tidal import *
 # time-step in seconds.
 dt = 10
 
+d = 7
+
 # store figures.
 
 saver = FigureSaver()
@@ -38,7 +40,7 @@ R2 = R_WD(m2)
 file_name = "04a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -61,7 +63,7 @@ R2 = R_WD(m2)
 file_name = "06a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -90,7 +92,7 @@ R2 = R_WD(m2)
 file_name = "04a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -113,7 +115,7 @@ R2 = R_WD(m2)
 file_name = "06a - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -142,7 +144,7 @@ R2 = R_WD(m2)
 file_name = "04a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -165,7 +167,7 @@ R2 = R_WD(m2)
 file_name = "06a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -194,7 +196,7 @@ R2 = R_WD(m2)
 file_name = "04a - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -217,7 +219,7 @@ R2 = R_WD(m2)
 file_name = "06a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -251,7 +253,7 @@ R2 = R_WD(m2)
 file_name = "04b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -275,7 +277,7 @@ R2 = R_WD(m2)
 file_name = "06b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -305,7 +307,7 @@ R2 = R_WD(m2)
 file_name = "04b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -329,7 +331,7 @@ R2 = R_WD(m2)
 file_name = "06b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -359,7 +361,7 @@ R2 = R_WD(m2)
 file_name = "04b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -383,7 +385,7 @@ R2 = R_WD(m2)
 file_name = "06b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -413,7 +415,7 @@ R2 = R_WD(m2)
 file_name = "04b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # -----------------------------------------------------------------------------------------
 # Including tides.
@@ -437,7 +439,7 @@ R2 = R_WD(m2)
 file_name = "06b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,
@@ -467,7 +469,7 @@ R2 = R_WD(m2)
 file_name = "04b - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP_1, hpt_DP_1, hxt_DP_1, f_DP_1, hpf_DP_1, hxf_DP_1 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 # ------------------------------------------------------------------------------------------
 # Including tides.
@@ -491,7 +493,7 @@ R2 = R_WD(m2)
 file_name = "06b - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP_2, hpt_DP_2, hxt_DP_2, f_DP_2, hpf_DP_2, hxf_DP_2 = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_hf_loglog_comparison(f_DP_1, hpf_DP_1, hxf_DP_1,
                           f_DP_2, hpf_DP_2, hxf_DP_2,

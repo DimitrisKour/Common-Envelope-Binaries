@@ -3,6 +3,8 @@ from internal_structure import *
 from utils import *
 from tidal import *
 
+d = 7
+
 # Waveforms after including a Love potential.
 
 # time-step in seconds.
@@ -36,7 +38,7 @@ R2 = R_WD(m2)
 file_name = "06a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, log=False)
 saver.save_last_figure(fig_folder) 
@@ -65,7 +67,7 @@ R2 = R_WD(m2)
 file_name = "06a - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -95,7 +97,7 @@ R2 = R_WD(m2)
 file_name = "06a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -125,7 +127,7 @@ R2 = R_WD(m2)
 file_name = "06a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -164,7 +166,7 @@ R2 = R_WD(m2)
 file_name = "06b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -195,7 +197,7 @@ R2 = R_WD(m2)
 file_name = "06b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -226,7 +228,7 @@ R2 = R_WD(m2)
 file_name = "06b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -257,7 +259,7 @@ R2 = R_WD(m2)
 file_name = "06b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -288,7 +290,7 @@ R2 = R_WD(m2)
 file_name = "06b - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2, dt=dt)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2, dt=dt)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 

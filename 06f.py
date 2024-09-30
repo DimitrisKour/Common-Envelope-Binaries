@@ -212,7 +212,8 @@ plot_compiled_orbits(x_1, y_1,
                          x_3, y_3,
                          x_4, y_4,
                          M=3)
-saver.save_last_figure(fig_folder) 
+saver.save_last_figure(fig_folder)
+plt.savefig("c.png", dpi=400) 
 plt.close()
 
 # M = 5.0 

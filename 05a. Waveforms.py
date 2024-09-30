@@ -2,6 +2,8 @@ from waveforms import *
 from internal_structure import *
 from utils import *
 
+d = 7
+
 # -----------------------------------------------------------------------------------------
 # MS - WD binaries.
 # -----------------------------------------------------------------------------------------
@@ -30,7 +32,7 @@ R2 = R_WD(m2)
 file_name = "04a - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, log=False)
 saver.save_last_figure(fig_folder) 
@@ -39,22 +41,22 @@ plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
 plt.close()
 
-# -----------------------------------------------------------------------------------------
-# Solution 01b: Initial eccentricity e = 0.2 - M_{MS}=1.0.
-# -----------------------------------------------------------------------------------------
+# # -----------------------------------------------------------------------------------------
+# # Solution 01b: Initial eccentricity e = 0.2 - M_{MS}=1.0.
+# # -----------------------------------------------------------------------------------------
 
-file_name = "04a - 04.pkl"
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
+# file_name = "04a - 04.pkl"
+# t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+# t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
-saver.save_last_figure(fig_folder) 
-plt.close()
+# plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
+# saver.save_last_figure(fig_folder) 
+# plt.close()
 
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
-saver.save_last_figure(fig_folder) 
-plt.close()
+# plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M)
+# saver.save_last_figure(fig_folder) 
+# plt.close()
 
 # -----------------------------------------------------------------------------------------
 # Solution 02a: Initial conditions for circular Keplerian orbit - M_{MS}=3.0.
@@ -76,7 +78,7 @@ R2 = R_WD(m2)
 file_name = "04a - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -106,7 +108,7 @@ R2 = R_WD(m2)
 file_name = "04a - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -136,7 +138,7 @@ R2 = R_WD(m2)
 file_name = "04a - 10.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M)
 saver.save_last_figure(fig_folder) 
@@ -175,7 +177,7 @@ R2 = R_WD(m2)
 file_name = "04b - 02.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -206,7 +208,7 @@ R2 = R_WD(m2)
 file_name = "04b - 04.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -237,7 +239,7 @@ R2 = R_WD(m2)
 file_name = "04b - 06.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -268,7 +270,7 @@ R2 = R_WD(m2)
 file_name = "04b - 08.pkl"
 t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
 plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
 saver.save_last_figure(fig_folder) 
@@ -282,32 +284,32 @@ plt.close()
 # Solution 05a: Initial conditions for circular Keplerian orbit - M_{GB}=5.0 - M_{WD} = 0.6.
 # ------------------------------------------------------------------------------------------
 
-index = 3908
-filename1 = "five_solar_mass/trimmed_history.data"
-filename2 = "five_solar_mass/profile85.data"
+# index = 3908
+# filename1 = "five_solar_mass/trimmed_history.data"
+# filename2 = "five_solar_mass/profile85.data"
 
-star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
-                                                                                  filename2=filename2,
-                                                                                  index=index,
-                                                                                  GB=True)
-plt.close()
+# star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
+#                                                                                   filename2=filename2,
+#                                                                                   index=index,
+#                                                                                   GB=True)
+# plt.close()
 
-m2 = 0.6 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
+# m2 = 0.6 ; M = m1 + m2 ; mu = (m1*m2)/M # m1 -> Mms, m2 -> Mwd
 
-R2 = R_WD(m2)
+# R2 = R_WD(m2)
 
-file_name = "04b - 10.pkl"
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
+# file_name = "04b - 10.pkl"
+# t_DP, r_DP, phi_DP, vr_DP, vphi_DP = load_data_from_file(folder_name, file_name)
 
-t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=10, phi_n=0, theta_n=np.pi/2)
+# t_DP, hpt_DP, hxt_DP, f_DP, hpf_DP, hxf_DP = h(t_DP, r_DP, phi_DP, vr_DP, vphi_DP, m1, m2, d=d, phi_n=0, theta_n=np.pi/2)
 
-plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
-saver.save_last_figure(fig_folder) 
-plt.close()
+# plot_ht(t_DP, hpt_DP, hxt_DP, mu=mu, M=M, MS=False)
+# saver.save_last_figure(fig_folder) 
+# plt.close()
 
-plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
-saver.save_last_figure(fig_folder) 
-plt.close()
+# plot_hf_loglog(f_DP, hpf_DP, hxf_DP, mu=mu, M=M, MS=False)
+# saver.save_last_figure(fig_folder) 
+# plt.close()
 
 # -----------------------------------------------------------------------------------------
 # End of code.

@@ -1061,7 +1061,7 @@ def plot_F(R1, R2, F, type):
     r_ = np.linspace(2 * R2, R1, 1000)
     ax.plot(r_, F(r_), color="black")
     ax.set_xlabel(r"$r$ [$R_{\odot}$]")
-    ax.set_ylabel(fr"$F_{{{type}}}$ [$R_{{\odot}}\cdot days^{{-2}}$]")
+    ax.set_ylabel(fr"$F_{{{type}}} / M_{{WD}}$ [$R_{{\odot}}\cdot days^{{-2}}$]")
     ax.set_yscale("log")
 
 def plot_F_comparison(m1_1, R1_1, m_1, rho_1, cs_1,
@@ -1199,6 +1199,41 @@ def load_data_from_file(folder_name, file_name):
 
     return t, r, phi, vr, vphi
 
+def save_strains(f_values, hc_values, block_index, folder_name='strains', file_name=None):
+    # Prepare the data to save
+    data_to_save = {
+        'frequencies': f_values,
+        'characteristic_strains': hc_values
+    }
+    
+    # Create the folder if it doesn't exist
+    os.makedirs(folder_name, exist_ok=True)
+    
+    # Define the filename
+    if file_name is None:
+        file_name = f"{block_index:02d}.pkl"  # Format block_index as two digits
+
+    # Save the data to a .pkl file
+    file_path = os.path.join(folder_name, file_name)
+    with open(file_path, 'wb') as f:
+        pickle.dump(data_to_save, f)
+    
+    print(f"Saved data for block {block_index} to {file_path}")
+
+def load_strains(folder_name, file_name):
+    # Construct the full path to the .pkl file
+    file_path = f"{folder_name}/{file_name}"
+    
+    # Load the data from the .pkl file
+    with open(file_path, 'rb') as f:
+        data = pickle.load(f)
+    
+    # Unpack the frequencies and characteristic strains
+    f_values = data['frequencies']
+    hc_values = data['characteristic_strains']
+    
+    return f_values, hc_values
+
 # ----------------------------------------------------------------------------
 # Saving figures in .png and .pdf formats.
 # ----------------------------------------------------------------------------
@@ -1230,8 +1265,8 @@ class FigureSaverSensitivity:
         file_name = f"{str(self.figure_count).zfill(2)}"
         
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=100)
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=100)
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=200)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=200)
 
         self.figure_count += 1  # Increment the figure count
         
