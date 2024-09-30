@@ -111,6 +111,15 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2):
 
     return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
 
+def R(f):
+    """
+    Sky and polarization averaged signal response function for LISA. Based on arXiv:1803.01944v2  [astro-ph.HE]  15 Oct 2018.
+    """
+
+    f_star = 19.09 * (10**(-3)) # mHz
+
+    return (3 / 10) * 1 / (1 + 0.6*((f / f_star)**2))
+
 def SNR(f, hp, hx, d):
     # Read data from lisasens.txt. (Sn^{double_sided} = 1/2 * Sn)
     data = np.loadtxt("lisasens.txt")
@@ -120,8 +129,10 @@ def SNR(f, hp, hx, d):
     Sn_interp = PchipInterpolator(frequencies, Sn)
     Sn = Sn_interp(f)
 
+    R_f = R(f)
+
     # Calculate integrand.
-    integrand = 4 * (np.abs(hx)**2 + np.abs(hp)**2) / Sn
+    integrand = 4 * (R_f * (np.abs(hx)**2 + np.abs(hp)**2)) / Sn
 
     # Calculate SNR using numerical integration
     integral = np.trapz(integrand, f)
@@ -394,13 +405,13 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
 
     # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) 
-    hc_1 = 2 * f_1 * hf_1
-    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) 
-    hc_2 = 2 * f_2 * hf_2
-    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) 
-    hc_3 = 2 * f_3 * hf_3
-    hf_4 = np.sqrt(hpf_4**2 + hxf_4**2) 
+    hf_1 = np.sqrt(R(f_1) * (hpf_1**2 + hxf_1**2)) 
+    hc_1 = 2 * f_1 * hf_1 
+    hf_2 = np.sqrt(R(f_2) * (hpf_2**2 + hxf_2**2))
+    hc_2 = 2 * f_2 * hf_2 
+    hf_3 = np.sqrt(R(f_3) * (hpf_3**2 + hxf_3**2)) 
+    hc_3 = 2 * f_3 * hf_3 
+    hf_4 = np.sqrt(R(f_4) * (hpf_4**2 + hxf_4**2)) 
     hc_4 = 2 * f_4 * hf_4
 
     # Plot.
@@ -452,7 +463,8 @@ def Sensitivity_Curve_single(f, hpf, hxf,
 
     # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf = np.sqrt(hpf**2 + hxf**2) 
+    R_f = R(f)
+    hf = np.sqrt(R_f * (hpf**2 + hxf**2)) 
     hc = 2 * f * hf
 
     # Plot.
@@ -508,11 +520,11 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
 
     # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
     # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(hpf_1**2 + hxf_1**2) 
+    hf_1 = np.sqrt(R(f_1) * (hpf_1**2 + hxf_1**2)) 
     hc_1 = 2 * f_1 * hf_1
-    hf_2 = np.sqrt(hpf_2**2 + hxf_2**2) 
+    hf_2 = np.sqrt(R(f_2) * (hpf_2**2 + hxf_2**2)) 
     hc_2 = 2 * f_2 * hf_2
-    hf_3 = np.sqrt(hpf_3**2 + hxf_3**2) 
+    hf_3 = np.sqrt(R(f_3) * (hpf_3**2 + hxf_3**2)) 
     hc_3 = 2 * f_3 * hf_3
 
     # Plot.

@@ -374,13 +374,13 @@ hxf_4_4 = downsample(hxf_4_4, factor=factor)
 
 ax = axs[0][0]
 
-hf_1_1 = np.sqrt(hpf_1_1**2 + hxf_1_1**2)
+hf_1_1 = np.sqrt(R(f_1_1) * (hpf_1_1**2 + hxf_1_1**2))
 hc_1_1 = 2 * f_1_1 * hf_1_1
-hf_2_1 = np.sqrt(hpf_2_1**2 + hxf_2_1**2) 
+hf_2_1 = np.sqrt(R(f_2_1) * (hpf_2_1**2 + hxf_2_1**2)) 
 hc_2_1 = 2 * f_2_1 * hf_2_1
-hf_3_1 = np.sqrt(hpf_3_1**2 + hxf_3_1**2) 
+hf_3_1 = np.sqrt(R(f_3_1) * (hpf_3_1**2 + hxf_3_1**2)) 
 hc_3_1 = 2 * f_3_1 * hf_3_1
-hf_4_1 = np.sqrt(hpf_4_1**2 + hxf_4_1**2) 
+hf_4_1 = np.sqrt(R(f_4_1) * (hpf_4_1**2 + hxf_4_1**2)) 
 hc_4_1 = 2 * f_4_1 * hf_4_1
 
 ax.plot(f_1_1, hc_1_1, linewidth=1.4, color="dodgerblue")
@@ -397,13 +397,13 @@ ax.set_title(r"MS, no tides")
 
 ax = axs[0][1]
 
-hf_1_2 = np.sqrt(hpf_1_2**2 + hxf_1_2**2) 
+hf_1_2 = np.sqrt(R(f_1_2) * (hpf_1_2**2 + hxf_1_2**2)) 
 hc_1_2 = 2 * f_1_2 * hf_1_2
-hf_2_2 = np.sqrt(hpf_2_2**2 + hxf_2_2**2) 
+hf_2_2 = np.sqrt(R(f_2_2) * (hpf_2_2**2 + hxf_2_2**2)) 
 hc_2_2 = 2 * f_2_2 * hf_2_2
-hf_3_2 = np.sqrt(hpf_3_2**2 + hxf_3_2**2) 
+hf_3_2 = np.sqrt(R(f_3_2) * (hpf_3_2**2 + hxf_3_2**2)) 
 hc_3_2 = 2 * f_3_2 * hf_3_2
-hf_4_2 = np.sqrt(hpf_4_2**2 + hxf_4_2**2) 
+hf_4_2 = np.sqrt(R(f_4_2) * (hpf_4_2**2 + hxf_4_2**2)) 
 hc_4_2 = 2 * f_4_2 * hf_4_2
 
 ax.plot(f_1_2, hc_1_2, linewidth=1.4, color="dodgerblue")
@@ -420,13 +420,13 @@ ax.set_title(r"MS, with tides")
 
 ax = axs[1][0]
 
-hf_1_3 = np.sqrt(hpf_1_3**2 + hxf_1_3**2) 
+hf_1_3 = np.sqrt(R(f_1_3) * (hpf_1_3**2 + hxf_1_3**2)) 
 hc_1_3 = 2 * f_1_3 * hf_1_3
-hf_2_3 = np.sqrt(hpf_2_3**2 + hxf_2_3**2) 
+hf_2_3 = np.sqrt(R(f_2_3) * (hpf_2_3**2 + hxf_2_3**2)) 
 hc_2_3 = 2 * f_2_3 * hf_2_3
-hf_3_3 = np.sqrt(hpf_3_3**2 + hxf_3_3**2) 
+hf_3_3 = np.sqrt(R(f_3_3) * (hpf_3_3**2 + hxf_3_3**2)) 
 hc_3_3 = 2 * f_3_3 * hf_3_3
-hf_4_3 = np.sqrt(hpf_4_3**2 + hxf_4_3**2) 
+hf_4_3 = np.sqrt(R(f_4_3) * (hpf_4_3**2 + hxf_4_3**2)) 
 hc_4_3 = 2 * f_4_3 * hf_4_3
 
 ax.plot(f_1_3, hc_1_3, linewidth=1.4, color="dodgerblue")
@@ -443,13 +443,13 @@ ax.set_title(r"RG, no tides")
 
 ax = axs[1][1]
 
-hf_1_4 = np.sqrt(hpf_1_4**2 + hxf_1_4**2) 
+hf_1_4 = np.sqrt(R(f_1_4) * (hpf_1_4**2 + hxf_1_4**2)) 
 hc_1_4 = 2 * f_1_4 * hf_1_4
-hf_2_4 = np.sqrt(hpf_2_4**2 + hxf_2_4**2) 
+hf_2_4 = np.sqrt(R(f_2_4) * (hpf_2_4**2 + hxf_2_4**2)) 
 hc_2_4 = 2 * f_2_4 * hf_2_4
-hf_3_4 = np.sqrt(hpf_3_4**2 + hxf_3_4**2) 
+hf_3_4 = np.sqrt(R(f_3_4) * (hpf_3_4**2 + hxf_3_4**2)) 
 hc_3_4 = 2 * f_3_4 * hf_3_4
-hf_4_4 = np.sqrt(hpf_4_4**2 + hxf_4_4**2) 
+hf_4_4 = np.sqrt(R(f_4_4) * (hpf_4_4**2 + hxf_4_4**2)) 
 hc_4_4 = 2 * f_4_4 * hf_4_4
 
 ax.plot(f_1_4, hc_1_4, linewidth=1.4, color="dodgerblue")
