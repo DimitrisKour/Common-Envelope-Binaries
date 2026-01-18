@@ -89,7 +89,7 @@ print(f"Gravitational Timescale: {Timescale:.5f} days")
 max_t = 1000000
 t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 1.02 ; sensitivity2 = 0.2
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 1.5*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
@@ -105,7 +105,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -155,7 +155,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -205,7 +205,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -255,7 +255,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -302,6 +302,12 @@ data_dict = {
 }
 file_name = "light_a - 05.pkl"
 save_data_to_file(data_dict, folder_name, file_name)
+
+x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
+
+plot_orbital_separation_simple(x_DP, y_DP)
+saver.save_last_figure(fig_folder)
+plt.close()
 
 end_time = time.time()
 

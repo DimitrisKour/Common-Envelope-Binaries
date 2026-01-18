@@ -111,7 +111,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -164,7 +164,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -217,7 +217,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -270,7 +270,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
@@ -323,7 +323,7 @@ save_data_to_file(data_dict, folder_name, file_name)
 
 x_DP, y_DP = get_x_y_coordinates_simple(r_DP, phi_DP)
 
-plot_orbital_separation_simple(x_2=x_DP, y_2=y_DP)
+plot_orbital_separation_simple(x_DP, y_DP)
 saver.save_last_figure(fig_folder)
 plt.close()
 
