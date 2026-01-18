@@ -1,0 +1,17 @@
+# MESA output
+LOGS/
+photos/
+profile*.data
+profiles.index
+history.data
+trimmed_history.data
+
+# Binary / media
+*.mp4
+
+# Misc
+*.log
+*.data
+
+
+
