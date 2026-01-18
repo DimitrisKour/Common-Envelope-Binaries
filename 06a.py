@@ -1,7 +1,7 @@
 from internal_structure import *
 from utils import *
 from tidal import *
-from ode_integrators import *
+#from ode_integrators import *
 
 start_time = time.time()
 

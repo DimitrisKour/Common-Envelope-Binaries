@@ -1,0 +1,8 @@
+# MESA outputs we don't want
+LOGS/
+photos/
+history.data
+trimmed_history.data
+*.log
+
+# Ignore any other large files you don’t want on GitHub

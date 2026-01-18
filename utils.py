@@ -1249,8 +1249,8 @@ class FigureSaver:
         file_name = f"{str(self.figure_count).zfill(2)}"
         
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=100)
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=100)
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=300)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=300)
 
         self.figure_count += 1  # Increment the figure count
 
@@ -1265,8 +1265,8 @@ class FigureSaverSensitivity:
         file_name = f"{str(self.figure_count).zfill(2)}"
         
         # Save the current figure as .png and .pdf
-        plt.savefig(f"{folder_name}/{file_name}.png", dpi=200)
-        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=200)
+        plt.savefig(f"{folder_name}/{file_name}.png", dpi=300)
+        plt.savefig(f"{folder_name}/{file_name}.pdf", dpi=300)
 
         self.figure_count += 1  # Increment the figure count
         

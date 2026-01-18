@@ -1,0 +1,4 @@
+04a-Results/*.pkl filter=lfs diff=lfs merge=lfs -text
+04b-Results/*.pkl filter=lfs diff=lfs merge=lfs -text
+06a-Results/*.pkl filter=lfs diff=lfs merge=lfs -text
+06b-Results/*.pkl filter=lfs diff=lfs merge=lfs -text

@@ -1,6 +1,6 @@
 from internal_structure import *
 from utils import *
-from ode_integrators import *
+#from ode_integrators import *
 
 start_time = time.time()
 

@@ -4,7 +4,7 @@ Also contains some plotting functions for h_{+,x}(t) and \tilde{h}_{+,x}(f).
 """
 from internal_structure import *
 from utils import *
-from scipy.signal import blackmanharris
+from scipy.signal.windows import blackmanharris
 from scipy.fft import rfft, rfftfreq
 
 # ----------------------------------------------------------------------------
@@ -373,7 +373,7 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
                            f_4, hpf_4, hxf_4,
                            M_chirp,
                            lim1, lim2, lim3, lim4):
-    """
+    r"""
     Plots sensitivity curves and gravitational waveforms for multiple sources.
 
     Parameters:
@@ -428,14 +428,14 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
 
     ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
     ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
+    ax.set_xlabel(r"Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
     fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))
     ax.grid(False)  
 
 def Sensitivity_Curve_single(f, hpf, hxf,
                              M_chirp,
                              lim1, lim2, lim3, lim4):
-    """
+    r"""
     Plots sensitivity curves and gravitational waveforms for multiple sources.
 
     Parameters:
@@ -478,7 +478,7 @@ def Sensitivity_Curve_single(f, hpf, hxf,
 
     ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
     ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
+    ax.set_xlabel(r"Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
     fig.legend(frameon=False, handlelength=1, fontsize=14, bbox_to_anchor=(1.25, 0.95))
     ax.grid(False)  
 
@@ -487,7 +487,7 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
                               t_3, f_3, hpf_3, hxf_3,
                               M_chirp,
                               lim1, lim2, lim3, lim4):
-    """
+    r"""
     Plots sensitivity curves and gravitational waveforms for strong signals.
 
     Parameters:
@@ -540,6 +540,79 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
 
     ax.set_xlim(lim1, lim2) ; ax.set_ylim(lim3, lim4)
     ax.set_xscale("log") ; ax.set_yscale("log")
-    ax.set_xlabel("Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
+    ax.set_xlabel(r"Frequency [$\mathrm{Hz}$]") ; ax.set_ylabel("Characteristic Strain")
     ax.legend(frameon=False, handlelength=1, fontsize=12, loc="upper right")  
     ax.grid(False)
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+def snr_grids(
+    M_chirp,
+    snr_at_d0,
+    d0=7.0,
+    d_min=5.0,
+    d_max=15.0,
+    n_d=300,
+    cmap="YlGnBu"
+):
+    """
+    Plot an SNR grid as a function of chirp mass and distance.
+
+    Parameters
+    ----------
+    M_chirp : array-like
+        Array of chirp masses (in solar masses).
+    snr_at_d0 : array-like
+        SNR values computed at reference distance d0 (same order as M_chirp).
+    d0 : float, optional
+        Reference distance (kpc) at which SNRs were computed.
+    d_min : float, optional
+        Minimum distance to plot (kpc).
+    d_max : float, optional
+        Maximum distance to plot (kpc).
+    n_d : int, optional
+        Number of distance points to use in the linspace.
+    cmap : str, optional
+        Matplotlib colormap.
+
+    Returns
+    -------
+    fig : matplotlib.figure.Figure
+        Figure object so the caller can save it externally.
+    ax : matplotlib.axes.Axes
+        Axes object.
+    """
+
+    M_chirp = np.array(M_chirp, dtype=float)
+    snr_at_d0 = np.array(snr_at_d0, dtype=float)
+
+    # Distance array
+    d_vals = np.linspace(d_min, d_max, n_d)
+
+    # Build 2D grid
+    # shape: (len(M_chirp), len(d_vals))
+    D, M = np.meshgrid(d_vals, M_chirp)
+
+    # SNR scaling: snr(d) = snr_at_d0 * (d0 / d)
+    # We broadcast over distance axis
+    snr_grid = snr_at_d0[:, None] * (d0 / d_vals[None, :])
+
+    # Plot
+    fig, ax = plt.subplots(figsize=(7, 5))
+
+    # pcolormesh wants the data in shape (N, M)
+    pcm = ax.pcolormesh(D, M, snr_grid, shading='auto', cmap=cmap)
+
+    # Labels
+    ax.set_xlabel("Distance d (kpc)", fontsize=12)
+    ax.set_ylabel(r"Chirp Mass $\mathcal{M}$ ($M_\odot$)", fontsize=12)
+
+    # Colorbar
+    cbar = fig.colorbar(pcm, ax=ax)
+    cbar.set_label("SNR", fontsize=12)
+
+    ax.set_title("SNR Grid", fontsize=14)
+
+    plt.tight_layout()
+    return fig, ax
