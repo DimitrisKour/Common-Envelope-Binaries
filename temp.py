@@ -87,9 +87,9 @@ Timescale = np.sqrt((4*(np.pi**2)*(r0**3))/(G*M))
 print(f"Gravitational Timescale: {Timescale:.5f} days")
 
 max_t = 1000000
-t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-4 ; sensitivity1 = 3.95 ; sensitivity2 = 1
+t0 = 0 ; tf = max_t*Timescale ; h1 = 1e-2 ; h2 = 1e-3 ; sensitivity1 = 3.95 ; sensitivity2 = 1
 
-t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 3*R2,
+t_DP, r_DP, phi_DP, vr_DP, vphi_DP = Dormand_Prince_system_4(R1, 2*R2,
                                                          f1, f2, f3, f4, h1, h2, t0, tf, r0, phi0, vr0, vphi0, sensitivity1, sensitivity2)
 print(f"Orbital evolution lasted for t = {t_DP[-1]:.5F} days.")
 
