@@ -47,14 +47,14 @@ def f2(t, r, phi, vr, vphi):
 def f3(t, r, phi, vr, vphi, GB=True):
     # \dot{v}_{r}
     if r <= R1:
-        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - F(r, phi, vr, vphi, GB=False)*vr
+        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - F(r, phi, vr, vphi, GB=GB)*vr
     else:
         return r*(vphi**2) - G*M/(r**2) 
 
 def f4(t, r, phi, vr, vphi, GB=True):
     # \dot{v}_{\phi}
     if r <= R1:
-        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=False)*vphi
+        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=GB)*vphi
     else:
         return -2*(vr/r)*vphi
     

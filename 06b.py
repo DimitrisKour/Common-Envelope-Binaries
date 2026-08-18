@@ -15,6 +15,8 @@ folder_name = "06b-Results"
 # Some hard coded utility functions.
 # -----------------------------------------------------------------------------------------
 
+GB = True
+
 # Setting up ODEs.
 n = 1.5
 k2_ = k2(n)
@@ -22,7 +24,7 @@ lambda1 = 2*k2_
 
 # GDF.
 
-def F(r, phi, vr, vphi, GB=False):
+def F(r, phi, vr, vphi, GB=GB):
     v = np.sqrt((vr**2) + (r**2)*(vphi**2))
     Mach = v/cs(r)
     if GB == False:
@@ -51,17 +53,17 @@ def f2(t, r, phi, vr, vphi):
     # \dot{\phi}
     return vphi
 
-def f3(t, r, phi, vr, vphi, GB=False):
+def f3(t, r, phi, vr, vphi, GB=GB):
     # \dot{v}_{r}
     if r < R1:
-        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - lambda1*G*m2/(r**(2)) - F(r, phi, vr, vphi, GB=False)*vr
+        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - lambda1*G*m2/(r**(2)) - F(r, phi, vr, vphi, GB=GB)*vr
     else:
         return r*(vphi**2) - G*M/(r**2) - 6*lambda1*G*m2*(R1**5)*(r**(-7))
 
-def f4(t, r, phi, vr, vphi, GB=False):
+def f4(t, r, phi, vr, vphi, GB=GB):
     # \dot{v}_{\phi}
     if r < R1:
-        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=False)*vphi   
+        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=GB)*vphi   
     else:
         return -2*(vr/r)*vphi
 

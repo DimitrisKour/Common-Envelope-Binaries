@@ -54,14 +54,14 @@ def f2(t, r, phi, vr, vphi):
 def f3(t, r, phi, vr, vphi, GB=False):
     # \dot{v}_{r}
     if r < R1:
-        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - lambda1*G*m2/(r**(2)) - F(r, phi, vr, vphi, GB=False)*vr
+        return r*(vphi**2) - G*(m(r) + m2)/(r**2) - lambda1*G*m2/(r**(2)) - F(r, phi, vr, vphi, GB=GB)*vr
     else:
         return r*(vphi**2) - G*M/(r**2) - 6*lambda1*G*m2*(R1**5)*(r**(-7))
 
 def f4(t, r, phi, vr, vphi, GB=False):
     # \dot{v}_{\phi}
     if r < R1:
-        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=False)*vphi   
+        return -2*(vr/r)*vphi - F(r, phi, vr, vphi, GB=GB)*vphi   
     else:
         return -2*(vr/r)*vphi
 
@@ -83,7 +83,8 @@ filename2 = "half_solar_mass/profile35.data"
 
 star_age, m1, R1, he_core_mass, he_core_radius, m, dmdr, rho, T, P = internal_structure(filename1=filename1,
                                                                                   filename2=filename2,
-                                                                                  index=index)
+                                                                                  index=index,
+                                                                                  GB=True)
 plt.close()
 
 cs = lambda r, T=T: compute_cs(r, T=T)
