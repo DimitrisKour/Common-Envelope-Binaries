@@ -2,10 +2,11 @@
 import unittest
 
 import numpy as np
+from scipy import constants as si
 from scipy.fft import next_fast_len, rfft, rfftfreq
 from scipy.signal.windows import blackmanharris
 
-from common_envelope.waveforms import h
+from common_envelope.waveforms import _spectrum, h
 
 
 def circular_orbit(duration, start=0):
@@ -33,6 +34,43 @@ class WaveformFFTTests(unittest.TestCase):
         padded = h(*orbit, 1, 1, 7, 0, 0.3, dt=2, pad_factor=2)
         for a, b in zip(unpadded[3:], padded[3:]):
             np.testing.assert_allclose(a, b[::2], rtol=1e-12, atol=10*np.finfo(float).eps*np.max(a))
+
+    def test_absolute_tone_amplitude_and_parseval(self):
+        n = 2048
+        dt = 1.5
+        bin_index = 73
+        amplitude = 3e-22
+        phase = 2*np.pi*bin_index*np.arange(n)/n + 0.45
+        strain = amplitude*np.cos(phase)
+        for padding in (1, 2, 4):
+            nfft = n*padding
+            for window in (np.ones(n), blackmanharris(n)):
+                spectrum = _spectrum(strain, window, nfft, dt)
+                # Independent finite sum at the tone frequency.
+                expected = dt*abs(np.sum(strain*window*np.exp(-1j*phase)))
+                np.testing.assert_allclose(spectrum[bin_index*padding], expected, rtol=1e-12, atol=0)
+                if np.all(window == 1):
+                    np.testing.assert_allclose(expected, amplitude*n*dt/2, rtol=1e-12, atol=0)
+                energy = spectrum[0]**2 + spectrum[-1]**2 + 2*np.sum(spectrum[1:-1]**2)
+                np.testing.assert_allclose(energy/(nfft*dt), dt*np.sum((strain*window)**2),
+                                           rtol=1e-12, atol=0)
+
+    def test_circular_quadrupole_amplitude_in_si_units(self):
+        orbit = circular_orbit(510)
+        # One solar radius, two solar masses of 1 each, 100-second orbital period.
+        mu_kg = 0.5*1.98847e30
+        omega = 2*np.pi/100
+        scale = si.G*mu_kg*(6.957e8*omega)**2/(si.c**4 * 7000*si.parsec)
+        azimuth = 0.37
+        for inclination in (0, 0.48, np.pi/2):
+            t, plus, cross, *_ = h(*orbit, 1, 1, 7, azimuth, inclination)
+            phase = 2*(omega*t*86400 + azimuth)
+            q = np.cos(inclination)
+            expected_plus = -2*scale*(1+q*q)*np.cos(phase)
+            expected_cross = -4*scale*q*np.sin(phase)
+            # Original constants in stellar units are rounded to about 0.3%.
+            for actual, expected in ((plus, expected_plus), (cross, expected_cross)):
+                np.testing.assert_allclose(actual, expected, rtol=0.004, atol=scale*1e-11)
 
     def test_thesis_mode(self):
         orbit = circular_orbit(512)

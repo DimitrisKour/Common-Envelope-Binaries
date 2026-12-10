@@ -14,7 +14,7 @@ A 1 M☉ white dwarf spirals into the 1 M☉ main-sequence model (MESA model
 
 The initial giant masses are 1, 3, 5 and 10 M☉. Each calculation uses a 1 M☉ white dwarf, tides, the Dormand–Prince solver, a source distance of 7 kpc and inclination π/2. The figure uses freshly integrated trajectories, a 2-second waveform cadence, and a Blackman–Harris window applied before zero-padding. The transform reaches approximately 0.25 Hz. The panel displays 10⁻⁵–0.2 Hz. The extension samples the interpolated trajectory more finely. It does not establish additional resolved orbital structure.
 
-The taper gives the record endpoints very little weight, including the late plunge. See the [fixed-cadence comparison](docs/numerical-notes.md#fourier-comparison) for the effect on the LISA-band amplitudes. Both figures are also available as [orbit PDF](results/readme/orbit.pdf) and [sensitivity PDF](results/readme/sensitivity.pdf).
+The full-record taper strongly suppresses the late plunge. The plotted amplitudes depend on this choice. The [window and SNR audit](docs/numerical-notes.md#window-and-snr-audit) compares the four systems with shorter tapers and a documented LISA noise model. See the [fixed-cadence comparison](docs/numerical-notes.md#fourier-comparison) for the effect on the LISA-band amplitudes. Both figures are also available as [orbit PDF](results/readme/orbit.pdf) and [sensitivity PDF](results/readme/sensitivity.pdf).
 
 ## Reproduce the figures
 
