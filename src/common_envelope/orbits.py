@@ -31,6 +31,8 @@ def read_orbit(path):
             return tuple(data[key] for key in FIELDS), json.loads(str(data["metadata"]))
 
     archive = "/".join(path.parts[-2:])
+    if "results/" + archive in ARCHIVES:
+        archive = "results/" + archive
     if archive not in ARCHIVES:
         raise ValueError(f"Unknown archive {archive}. Supply a catalogue pickle or a runner .npz.")
     name, solver = ARCHIVES[archive]

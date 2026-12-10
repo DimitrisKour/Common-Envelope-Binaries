@@ -10,59 +10,14 @@ from .constants import G, c
 from .paths import LISA_NOISE
 from scipy.signal.windows import blackmanharris
 from scipy.integrate import trapezoid
-from scipy.fft import rfft, rfftfreq
+from scipy.fft import next_fast_len, rfft, rfftfreq
 
 # ----------------------------------------------------------------------------
 # Initial conditions inside the star - Circular conditions.
 # ----------------------------------------------------------------------------
 
-def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2):
-    
-    """
-    Calculates gravitational waveforms using an FFT with optional Blackman-Harris window and zero-padding.
-
-    Parameters:
-    - t: Time array
-    - r: Radial separation array
-    - phi: Azimuthal angle array
-    - vr: Radial velocity array
-    - vphi: Azimuthal velocity array
-    - m1: Mass of object 1
-    - m2: Mass of object 2
-    - d: Distance to the source [kpc]
-    - phi_n: Azimuthal angle of the source
-    - theta_n: Polar angle of the source (inclination)
-    - dt: time-step [sec]
-    - pad_factor: Factor determining the amount of zero-padding (default is 2)
-
-    Returns:
-    - t: Time array
-    - hpt_original: Original h_{+}(t) based on theoretical quadrupole formula
-    - hxt_original: Original h_{x}(t) based on theoretical quadrupole formula
-    - f: Frequency array
-    - hpf: Amplitude of h_{+}(f) after windowing and zero-padding
-    - hxf: Amplitude of h_{x}(f) after windowing and zero-padding
-    """
-
-    # d will be given in kpc, but the orbits are calculated in R_{\odot}.
-    kpc_to_Rsun = 4.435 * 1e10
-    d *= kpc_to_Rsun
-
-    # Return in Hz.
-    days_rev_to_Hz = 1 / (24 * 60 * 60)
-    
-    # Turn all inputs into numpy arrays, except for m1, because an interpolated function is passed in.
-    t = np.array(t) ; r = np.array(r) ; phi = np.array(phi) ; vr = np.array(vr) ; vphi = np.array(vphi)
-    m2 = np.array(m2) ; d = np.array(d) ; phi_n = np.array(phi_n) ; theta_n = np.array(theta_n)
-    
-    # Interpolate orbits. This gives a uniform representation of the orbital evolution (which was calculated adaptively).
-    r = PchipInterpolator(t, r) ; phi = PchipInterpolator(t, phi) ; vr = PchipInterpolator(t, vr) ; vphi = PchipInterpolator(t, vphi)
-    dt *= 1 / (24 * 60 * 60) # given in days.
-    sample_rate = 1 / dt
-    N = int(sample_rate * t[-1])
-    t = np.linspace(t[0], t[-1], N)
-    r = r(t) ; phi = phi(t) ; vr = vr(t) ; vphi = vphi(t)
-    
+def _polarizations(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n):
+    """Quadrupole projection in the original solar-radius, solar-mass and day units."""
     # Calculate necessary velocities and accelerations that will be needed for \ddot{M}_{ij}.
     mu = m1 * m2 / (m1 + m2)
     vmu = 0
@@ -98,23 +53,77 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2):
                     (ddot_M11 - ddot_M22) * np.sin(2*phi_n) * np.cos(theta_n) + 
                     2 * ddot_M12 * np.cos(2*phi_n) * np.cos(theta_n)
                     )
+    return hpt_original, hxt_original
 
-    # Zero-padding.
-    hpt = np.pad(hpt_original, (0, int(N * (pad_factor - 1))), mode="constant")
-    hxt = np.pad(hxt_original, (0, int(N * (pad_factor - 1))), mode="constant")
 
-    # Apply Blackman-Harris window to the original signals.
-    window = blackmanharris(len(hpt)) 
-    hpt *= window
-    hxt *= window
-    
-    # Calculate f, \tilde{h}_{+,x}(f).
-    N_ = len(hpt) 
-    f = rfftfreq(N_, dt)
-    hpf = np.abs(rfft(hpt)) / np.sqrt(N_)
-    hxf = np.abs(rfft(hxt))  / np.sqrt(N_)
+def _spectrum(signal, window, fft_size, scale):
+    return scale * np.abs(rfft(signal * window, n=fft_size))
 
-    return t, hpt_original, hxt_original, f * days_rev_to_Hz, hpf / days_rev_to_Hz, hxf / days_rev_to_Hz # FFT is in f^{-1} units. Turn to Hz^{-1}.
+
+def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2,
+      *, convention="physical"):
+    """Return uniform time [days], h+, hx, f [Hz], |h+(f)| and |hx(f)| [s].
+
+    dt is the requested maximum waveform spacing in seconds. The physical grid
+    includes both trajectory endpoints. Its actual spacing normalizes the
+    continuous Fourier transform of the tapered finite record. pad_factor
+    refines the frequency grid. The thesis convention reproduces the old grid,
+    padded-window placement, and FFT amplitude scaling.
+    """
+    t = np.asarray(t)
+    if t.ndim != 1 or len(t) < 2:
+        raise ValueError("A waveform requires at least two orbit samples.")
+    if not np.isfinite(dt) or dt <= 0 or not np.isfinite(pad_factor) or pad_factor < 1:
+        raise ValueError("dt must be positive and pad_factor must be at least one.")
+    if convention not in ("physical", "thesis"):
+        raise ValueError(f"Unknown Fourier convention: {convention!r}")
+
+    seconds_per_day = 86400.0
+    days_per_second = 1 / seconds_per_day
+    if convention == "thesis":
+        step_days = dt * days_per_second
+        n = int((1 / step_days) * t[-1])
+    else:
+        n = int(np.ceil((t[-1] - t[0]) * seconds_per_day / dt)) + 1
+    if n < 2:
+        raise ValueError("Too few waveform samples for the chosen cadence.")
+    uniform = np.linspace(t[0], t[-1], n)
+    tracks = [PchipInterpolator(t, series) for series in (r, phi, vr, vphi)]
+    plus = np.empty(n)
+    cross = np.empty(n)
+    distance = d * 4.435e10  # kpc to solar radii
+
+    # One overlapping sample at each edge gives the full-grid centred gradient
+    # inside every block, without retaining four dense interpolated tracks.
+    block_size = 262144
+    for start in range(0, n, block_size):
+        stop = min(start + block_size, n)
+        left = max(0, start - 1)
+        right = min(n, stop + 1)
+        times = uniform[left:right]
+        block_plus, block_cross = _polarizations(
+            times, *(track(times) for track in tracks), m1, np.asarray(m2),
+            np.asarray(distance), np.asarray(phi_n), np.asarray(theta_n))
+        keep = slice(start - left, stop - left)
+        plus[start:stop] = block_plus[keep]
+        cross[start:stop] = block_cross[keep]
+
+    requested = n + int(n * (pad_factor - 1))
+    if convention == "thesis":
+        # Window on the padded grid, then discard coefficients applied to zeros.
+        window = blackmanharris(requested)[:n]
+        freq = rfftfreq(requested, step_days) * days_per_second
+        def amplitude(x):
+            return np.abs(rfft(x * window, n=requested)) / np.sqrt(requested) / days_per_second
+        return uniform, plus, cross, freq, amplitude(plus), amplitude(cross)
+
+    step_seconds = (uniform[-1] - uniform[0]) * seconds_per_day / (n - 1)
+    fft_size = next_fast_len(requested, real=True) if pad_factor > 1 else n
+    window = blackmanharris(n)
+    return (uniform, plus, cross, rfftfreq(fft_size, step_seconds),
+            _spectrum(plus, window, fft_size, step_seconds),
+            _spectrum(cross, window, fft_size, step_seconds))
+
 
 def R(f):
     """

@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from common_envelope.analysis import analyze
+from common_envelope.plotting import rcparams
 
 
 def main():
@@ -17,14 +18,24 @@ def main():
                         default=["orbit", "waveform", "sensitivity"])
     parser.add_argument("--distance", type=float, default=7, help="Source distance in kpc")
     parser.add_argument("--dt", type=float, default=5, help="Waveform sampling interval in seconds")
+    parser.add_argument("--fft-convention", choices=("physical", "thesis"), default="physical",
+                        help="Window before padding and use a continuous FFT, or reproduce the thesis FFT")
+    parser.add_argument("--frequency-range", type=float, nargs=2, metavar=("MIN", "MAX"),
+                        help="Frequency range in Hz for the sensitivity plot")
     parser.add_argument("--phi", type=float, default=0, help="Observer azimuth in radians")
     parser.add_argument("--theta", type=float, default=np.pi / 2, help="Observer inclination in radians")
     parser.add_argument("--output", type=Path, default=Path("runs/figures"))
     args = parser.parse_args()
     if not all(np.isfinite(v) and v > 0 for v in (args.dt, args.distance)):
         parser.error("--dt and --distance must be finite and positive")
-    with plt.rc_context({"text.usetex": False, "font.size": 11, "axes.grid": False}):
-        analyze(args.orbits, set(args.plots), args.output, args.distance, args.dt, args.phi, args.theta)
+    if args.frequency_range:
+        low, high = args.frequency_range
+        if not (0 < low < high and np.isfinite(high)):
+            parser.error("--frequency-range needs two increasing positive frequencies")
+    with plt.rc_context({**rcparams, "text.usetex": False, "font.serif": ["cmr10", "DejaVu Serif"],
+                         "mathtext.fontset": "cm", "axes.formatter.use_mathtext": True}):
+        analyze(args.orbits, set(args.plots), args.output, args.distance, args.dt, args.phi, args.theta,
+                convention=args.fft_convention, frequency_range=args.frequency_range)
 
 
 if __name__ == "__main__":

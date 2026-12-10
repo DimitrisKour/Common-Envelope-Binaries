@@ -78,27 +78,13 @@ def interpolations(data_from_profiles):
     P (callable): Function representing pressure as a function of radius.
     """
 
-    def m(r):
-        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["mass"])
-        return temp(r)
+    radius = data_from_profiles["radius"]
+    mass = PchipInterpolator(radius, data_from_profiles["mass"])
+    density = PchipInterpolator(radius, data_from_profiles["density"])
+    temperature = PchipInterpolator(radius, data_from_profiles["temperature"])
+    pressure = PchipInterpolator(radius, data_from_profiles["pressure"])
+    return mass, mass.derivative(), density, temperature, pressure
 
-    def dmdr(r):
-        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["mass"])
-        return temp.derivative()(r)
-
-    def rho(r):
-        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["density"])
-        return temp(r)
-
-    def T(r):
-        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["temperature"])
-        return temp(r)
-    
-    def P(r):
-        temp = PchipInterpolator(data_from_profiles["radius"], data_from_profiles["pressure"])
-        return temp(r)
-    
-    return m, dmdr, rho, T, P
 
 # def compute_cs(R, rho, P):
 #     """

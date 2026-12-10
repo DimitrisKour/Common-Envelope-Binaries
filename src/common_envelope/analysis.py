@@ -10,11 +10,27 @@ from .waveforms import R, SNR, h, snr_grids
 
 def save(fig, directory, name):
     for extension in ("png", "pdf"):
-        fig.savefig(directory / f"{name}.{extension}", dpi=180, bbox_inches="tight")
+        fig.savefig(directory / f"{name}.{extension}", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
-def analyze(paths, plots, directory, distance, dt, phi, theta):
+def _plot_spectrum(ax, f, hc, style):
+    """Retain extrema per log-frequency bin for rendering long spectra."""
+    edges = np.unique(np.searchsorted(f, np.geomspace(f[1], f[-1], 2400)))
+    if len(f) < 12000:
+        indices = slice(1, None)
+    else:
+        indices = [1]
+        for left, right in zip(edges[:-1], edges[1:]):
+            band = hc[left:right]
+            low = left + np.argmin(band)
+            high = left + np.argmax(band)
+            indices.extend(sorted((low, high)))
+        indices.append(len(f) - 1)
+    ax.loglog(f[indices], hc[indices], **style)
+
+
+def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="physical", frequency_range=None):
     directory.mkdir(parents=True, exist_ok=True)
     if "diagnostics" in plots:
         from .solver_comparison import compare_solvers
@@ -22,8 +38,8 @@ def analyze(paths, plots, directory, distance, dt, phi, theta):
         plots = plots - {"diagnostics"}
         if not plots:
             return
-    colors = ("#20648a", "#b94d48", "#388263", "#78499c", "#ad7815")
-    fig_axes = {name: plt.subplots(figsize=(7, 5), layout="constrained")
+    colors = ("dodgerblue", "crimson", "darkorange", "mediumpurple", "seagreen")
+    fig_axes = {name: plt.subplots(figsize=(6, 6) if name == "orbit" else (6, 5), layout="tight")
                 for name in plots if name != "snr-grid"}
     masses, snrs = [], []
     for index, path in enumerate(paths):
@@ -34,17 +50,18 @@ def analyze(paths, plots, directory, distance, dt, phi, theta):
         label = f"{case.model.upper()}, {tides} ({meta['solver'].upper()})"
         if case.name.startswith(("extra-", "light-", "trial-")) or case.eccentricity:
             label = f"{case.name} ({meta['solver'].upper()})"
-        style = dict(label=label, color=colors[index % len(colors)], linewidth=1.1)
+        style = dict(label=label, color=colors[index % len(colors)], linewidth=1.4)
         if "orbit" in plots:
             ax = fig_axes["orbit"][1]
-            ax.plot(radius * np.cos(phase), radius * np.sin(phase), **style)
+            orbit_style = {"color": "black"} if len(paths) == 1 else style
+            ax.plot(radius * np.cos(phase), radius * np.sin(phase), **orbit_style)
             ax.set_aspect("equal", adjustable="box")
-            ax.set(xlabel=r"$x$ [$R_\odot$]", ylabel=r"$y$ [$R_\odot$]", title="Relative orbit")
+            ax.set(xlabel=r"$x$ [$R_\odot$]", ylabel=r"$y$ [$R_\odot$]")
         if plots == {"orbit"}:
             continue
-        if len(time) < 2 or int(time[-1] * 86400 / dt) < 2:
+        if len(time) < 2:
             raise ValueError(f"{path}: orbit is too short for waveform sampling at {dt:g} s")
-        t, plus, cross, f, hp, hx = h(*orbit, meta["m1"], meta["m2"], distance, phi, theta, dt=dt)
+        t, plus, cross, f, hp, hx = h(*orbit, meta["m1"], meta["m2"], distance, phi, theta, dt=dt, convention=convention)
         snrs.append(SNR(f, hp, hx, distance))
         m1, m2 = meta["m1"], meta["m2"]
         masses.append((m1 * m2)**(3/5) / (m1 + m2)**(1/5))
@@ -63,14 +80,21 @@ def analyze(paths, plots, directory, distance, dt, phi, theta):
                    title="Gravitational-wave spectrum")
         if "sensitivity" in plots:
             hc = 2 * f * np.sqrt(R(f) * (hp**2 + hx**2))
-            positive = (f > 0) & (hc > 0)
-            fig_axes["sensitivity"][1].loglog(f[positive], hc[positive], **style)
+            chirp = masses[-1]
+            sensitivity_style = dict(style, label=rf"{label}, $\mathcal{{M}}={chirp:.2f}\,M_\odot$")
+            if case.name in {"rg1-tides", "rg3-tides", "rg5-tides", "rg10-tides"}:
+                sensitivity_style["label"] = (rf"$M_{{\rm RG,init}}={case.model[2:]}\,M_\odot$, "
+                                              rf"$\mathcal{{M}}={chirp:.2f}\,M_\odot$")
+            _plot_spectrum(fig_axes["sensitivity"][1], f, hc, sensitivity_style)
+        del t, plus, cross, f, hp, hx
     if "sensitivity" in plots:
         f_noise, psd = np.loadtxt(LISA_NOISE, unpack=True)
         ax = fig_axes["sensitivity"][1]
-        ax.loglog(f_noise, np.sqrt(f_noise * psd / 2), "--", color="#333333", label="LISA noise")
-        ax.set(xlabel="Frequency [Hz]", ylabel="Characteristic strain",
-               title=f"Gravitational-wave strain at {distance:g} kpc")
+        ax.loglog(f_noise, np.sqrt(f_noise * psd / 2), "--", color="black", linewidth=1.4, label="LISA sensitivity")
+        ax.set(xlabel=r"Frequency [$\mathrm{Hz}$]", ylabel="Characteristic strain")
+        if frequency_range:
+            ax.set_xlim(*frequency_range)
+        ax.grid(False, which="both")
     if "snr-grid" in plots:
         if len(np.unique(masses)) < 2:
             raise ValueError("An SNR grid needs at least two distinct chirp masses.")
@@ -78,5 +102,9 @@ def analyze(paths, plots, directory, distance, dt, phi, theta):
         fig, _ = snr_grids(np.asarray(masses)[order], np.asarray(snrs)[order], d0=distance)
         save(fig, directory, "snr-grid")
     for name, (fig, ax) in fig_axes.items():
-        ax.legend(fontsize=9, frameon=False)
+        if name == "sensitivity":
+            fig.legend(*ax.get_legend_handles_labels(), loc="upper left",
+                       bbox_to_anchor=(0.99, 0.96), frameon=False, handlelength=1, fontsize=12)
+        elif name != "orbit" or len(paths) > 1:
+            ax.legend(frameon=False, handlelength=1.4)
         save(fig, directory, name)
