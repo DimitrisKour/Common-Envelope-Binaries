@@ -3,12 +3,13 @@ import numpy as np
 
 from .constants import G
 from .diagnostics import R_WD
+from .endpoints import stopping_condition
 from .integrators import Dormand_Prince_system_4, RKF_system_4
 from .internal_structure import compute_cs
 from .tidal import k2
 
 
-def equations(case, star):
+def equations(case, star, sound_speed=None):
     _, m1, radius, _, core_radius, enclosed, _, density, temperature, _ = star
     m2 = case.companion_mass
     companion_radius = case.companion_radius or R_WD(m2)
@@ -21,7 +22,8 @@ def equations(case, star):
 
     def drag(r, vr, omega):
         speed = np.sqrt(vr**2 + r**2 * omega**2)
-        mach = speed / compute_cs(r, temperature)
+        cs = sound_speed(r) if sound_speed is not None else compute_cs(r, temperature)
+        mach = speed / cs
         bmin = max(G * m2 / speed**2, collision_radius)
         ratio = (2 * r) / bmin
         scale = 2 * np.pi * G**2 * m2 * density(r) / speed**3
@@ -57,9 +59,10 @@ def equations(case, star):
     return radial_rate, angular_rate, radial_acceleration, angular_acceleration
 
 
-def integrate(case, star, solver="dp", backend="python", max_days=None):
+def integrate(case, star, solver="dp", backend="python", max_days=None, *,
+              stop_rule="auto", sound_speed=None):
     """Return time [days], separation, phase, radial speed and angular speed."""
-    _, m1, radius, _, core_radius, *_ = star
+    _, m1, radius, *_ = star
     m2 = case.companion_mass
     companion_radius = case.companion_radius or R_WD(m2)
     initial_radius = radius - case.start_depth * companion_radius
@@ -85,7 +88,8 @@ def integrate(case, star, solver="dp", backend="python", max_days=None):
         options = {"h3": case.h_inner}
     else:
         raise ValueError(f"Unknown backend {backend!r}")
-    return methods[solver](core_radius if case.add_core else radius, case.stop_radii * companion_radius,
-                           *equations(case, star), case.h_outer, case.h_middle, 0, end_time,
+    endpoint = stopping_condition(case, star, stop_rule)
+    return methods[solver](0, endpoint.separation,
+                           *equations(case, star, sound_speed), case.h_outer, case.h_middle, 0, end_time,
                            initial_radius, 0, 0, omega, case.outer_radius(radius),
-                           case.inner_threshold, GB=case.add_core, **options)
+                           case.inner_threshold, land_on_stop=endpoint.rule != "thesis", **options)

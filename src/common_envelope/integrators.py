@@ -2,6 +2,7 @@
 from time import perf_counter
 
 import numpy as np
+from scipy.optimize import brentq
 
 
 def _dormand_prince(rhs, t, y, h):
@@ -27,7 +28,23 @@ def _fehlberg(rhs, t, y, h):
     return y + ((16/135)*k1 + (6656/12825)*k3 + (28561/56430)*k4 - (9/50)*k5 + (2/55)*k6)
 
 
-def _integrate(step, name, functions, initial, t, end, stop, steps, thresholds):
+def crossing_state(t, h, start, finish, stop, functions):
+    """Locate the bracketed first inward crossing on the cubic Hermite step."""
+    start, finish = np.asarray(start), np.asarray(finish)
+    d0 = np.array([fn(t, *start) for fn in functions])
+    d1 = np.array([fn(t+h, *finish) for fn in functions])
+
+    def state(u):
+        return ((1-u)**2 * ((1+2*u)*start + u*h*d0)
+                + u**2 * ((3-2*u)*finish + (u-1)*h*d1))
+
+    u = brentq(lambda fraction: state(fraction)[0] - stop, 0, 1)
+    result = state(u)
+    result[0] = stop
+    return t + u*h, result
+
+
+def _integrate(step, name, functions, initial, t, end, stop, steps, thresholds, land_on_stop):
     start = perf_counter()
     outer_step, middle_step, inner_step = steps
     outer_radius, inner_radius = thresholds
@@ -46,8 +63,18 @@ def _integrate(step, name, functions, initial, t, end, stop, steps, thresholds):
             h = middle_step
         else:
             h = inner_step
+        if land_on_stop:
+            if radius <= stop:
+                break
+            h = min(h, end-t)
         next_state = step(rhs, t, state, h)
+        if not np.all(np.isfinite(next_state)):
+            raise FloatingPointError(f"Nonfinite {name} step at t={t}, r={radius}")
         if next_state[0] <= stop:
+            if land_on_stop:
+                event_t, event_state = crossing_state(t, h, state, next_state, stop, functions)
+                times.append(event_t)
+                states.append(event_state)
             break
         t += h
         times.append(t)
@@ -57,17 +84,17 @@ def _integrate(step, name, functions, initial, t, end, stop, steps, thresholds):
 
 
 def Dormand_Prince_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf,
-                           y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False):
-    """Fifth-order Dormand–Prince update. The crossing step is excluded."""
+                           y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False, *, land_on_stop=False):
+    """Fifth-order Dormand–Prince update. Set land_on_stop to include a localized endpoint."""
     return _integrate(_dormand_prince, "DP", (f1, f2, f3, f4), (y1i, y2i, y3i, y4i),
-                      x0, xf, R1 + R2 if GB else R2, (h1, h2, h3), (sensitivity1, sensitivity2))
+                      x0, xf, R1 + R2 if GB else R2, (h1, h2, h3), (sensitivity1, sensitivity2), land_on_stop)
 
 
 def RKF_system_4(R1, R2, f1, f2, f3, f4, h1, h2, x0, xf,
-                 y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False):
+                 y1i, y2i, y3i, y4i, sensitivity1, sensitivity2, h3=1e-6, GB=False, *, land_on_stop=False):
     """Fifth-order Fehlberg update with the thesis radial step schedule."""
     return _integrate(_fehlberg, "RKF", (f1, f2, f3, f4), (y1i, y2i, y3i, y4i),
-                      x0, xf, R1 + R2 if GB else R2, (h1, h2, h3), (sensitivity1, sensitivity2))
+                      x0, xf, R1 + R2 if GB else R2, (h1, h2, h3), (sensitivity1, sensitivity2), land_on_stop)
 
 
 def Euler_Heun_system_4(R1, R2, f1, f2, f3, f4, h, x0, xf, y1i, y2i, y3i, y4i, GB=False):

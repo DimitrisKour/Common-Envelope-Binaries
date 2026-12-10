@@ -2,11 +2,13 @@ import time
 import numpy as np
 cimport numpy as np
 cimport cython
+from libc.math cimport isfinite
+from .integrators import crossing_state
 
 def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4, 
                             double h1, double h2, double x0, double xf, 
                             double y1i, double y2i, double y3i, double y4i, 
-                            double sensitivity1, double sensitivity2, bint GB=False):
+                            double sensitivity1, double sensitivity2, bint GB=False, bint land_on_stop=False):
     
     """
     Performs the Dormand - Prince method for a system of 4 ODEs.
@@ -29,8 +31,13 @@ def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4,
     cdef double k5, l5, m5, n5
     cdef double k6, l6, m6, n6
     
+    stop = R1 + R2 if GB else R2
     while x[-1] < xf:
         h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        if land_on_stop:
+            if y1[-1] <= stop:
+                break
+            h = min(h, xf-x[-1])
             
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
         l1 = h * f2(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -87,12 +94,15 @@ def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4,
         temp3 = y3[-1] + 35/384 * m1 + 0 * m2 + 500/1113 * m3 + 125/192 * m4 + -2187/6784 * m5 + 11/84 * m6
         temp4 = y4[-1] + 35/384 * n1 + 0 * n2 + 500/1113 * n3 + 125/192 * n4 + -2187/6784 * n5 + 11/84 * n6
 
-        if GB == True:
-            if temp1 <= (R1 + R2):
-                break
-        else:
-            if temp1 <= R2:
-                break
+        if not (isfinite(temp1) and isfinite(temp2) and isfinite(temp3) and isfinite(temp4)):
+            raise FloatingPointError(f"Nonfinite integration step at t={x[-1]}, r={y1[-1]}")
+        if temp1 <= stop:
+            if land_on_stop:
+                event_t, state = crossing_state(x[-1], h, (y1[-1], y2[-1], y3[-1], y4[-1]),
+                                                (temp1, temp2, temp3, temp4), stop, (f1, f2, f3, f4))
+                return (np.append(x, event_t), np.append(y1, state[0]), np.append(y2, state[1]),
+                        np.append(y3, state[2]), np.append(y4, state[3]))
+            break
         
         x = np.append(x, x[-1] + h)
         y1 = np.append(y1, temp1)
@@ -110,7 +120,7 @@ def Dormand_Prince_system_4_cython(double R1, double R2, f1, f2, f3, f4,
 
 def RKF_system_4_cython(double R1, double R2, f1, f2, f3, f4, double h1, double h2, 
                  double x0, double xf, double y1i, double y2i, double y3i, double y4i, 
-                 double sensitivity1, double sensitivity2, bint GB=False):
+                 double sensitivity1, double sensitivity2, bint GB=False, bint land_on_stop=False):
 
     start_time = time.time()
     
@@ -125,9 +135,14 @@ def RKF_system_4_cython(double R1, double R2, f1, f2, f3, f4, double h1, double 
     cdef double k5, l5, m5, n5, k6, l6, m6, n6
     cdef double temp1, temp2, temp3, temp4
     
+    stop = R1 + R2 if GB else R2
     while x[-1] < xf:
         # Adjust step size based on conditions
         h = h1 if y1[-1] > sensitivity1 else h2 if sensitivity2 <= y1[-1] < sensitivity1 else 1e-5
+        if land_on_stop:
+            if y1[-1] <= stop:
+                break
+            h = min(h, xf-x[-1])
         
         # Runge-Kutta-Fehlberg calculations
         k1 = h * f1(x[-1], y1[-1], y2[-1], y3[-1], y4[-1])
@@ -206,12 +221,15 @@ def RKF_system_4_cython(double R1, double R2, f1, f2, f3, f4, double h1, double 
         temp4 = y4[-1] + (16/135) * n1 + (6656/12825) * n3 + (28561/56430) * n4 - (9/50) * n5 + (2/55) * n6
 
         # Check condition based on GB flag.
-        if GB == True:
-            if temp1 <= (R1 + R2):
-                break
-        else:
-            if temp1 <= R2:
-                break
+        if not (isfinite(temp1) and isfinite(temp2) and isfinite(temp3) and isfinite(temp4)):
+            raise FloatingPointError(f"Nonfinite integration step at t={x[-1]}, r={y1[-1]}")
+        if temp1 <= stop:
+            if land_on_stop:
+                event_t, state = crossing_state(x[-1], h, (y1[-1], y2[-1], y3[-1], y4[-1]),
+                                                (temp1, temp2, temp3, temp4), stop, (f1, f2, f3, f4))
+                return (np.append(x, event_t), np.append(y1, state[0]), np.append(y2, state[1]),
+                        np.append(y3, state[2]), np.append(y4, state[3]))
+            break
 
         # Append results
         y1 = np.append(y1, temp1)

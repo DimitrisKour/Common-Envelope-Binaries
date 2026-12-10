@@ -12,7 +12,7 @@ A 1 M☉ white dwarf spirals into the 1 M☉ main-sequence model (MESA model
 
 ![Characteristic strain for four tidal giant inspirals and the two-channel LISA sensitivity curve](results/readme/sensitivity.png)
 
-Each tidal inspiral uses a 1 M☉ white dwarf at 7 kpc, viewed edge-on. The Dormand–Prince trajectories are sampled every 2 seconds. A symmetric Tukey window tapers each edge over three terminal GW periods before zero-padding. The panel shows characteristic strain through 0.2 Hz. The LISA curve uses the one-sided, sky-averaged two-channel effective strain PSD, including the four-year Galactic foreground fit. The same PSD enters the plotted noise and the SNR integral. [Robson, Cornish & Liu (2019)](https://arxiv.org/abs/1803.01944)
+Each tidal inspiral uses a 1 M☉ white dwarf at 7 kpc, viewed edge-on. The displayed trajectories use the thesis stopping prescription, original thermodynamic grid and ideal-gas sound speed. Updated endpoint and MESA-EOS runs are prepared below. The Dormand–Prince trajectories are sampled every 2 seconds. A symmetric Tukey window tapers each edge over three terminal GW periods before zero-padding. The panel shows characteristic strain through 0.2 Hz. The LISA curve uses the one-sided, sky-averaged two-channel effective strain PSD, including the four-year Galactic foreground fit. The same PSD enters the plotted noise and the SNR integral. [Robson, Cornish & Liu (2019)](https://arxiv.org/abs/1803.01944)
 
 | Initial giant mass (M☉) | Integrated SNR, 10⁻⁵–0.1 Hz |
 | ---: | ---: |
@@ -32,12 +32,12 @@ python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 
-python examples/run_inspiral.py --case ms1
+python examples/run_inspiral.py --case ms1 --stop-rule thesis --profile-grid thesis --sound-speed thesis
 python examples/analyze_orbit.py runs/ms1-dp-python.npz \
     --plots orbit --output runs/figures
 
 for mass in 1 3 5 10; do
-    python examples/run_inspiral.py --case "rg${mass}-tides"
+    python examples/run_inspiral.py --case "rg${mass}-tides" --stop-rule thesis --profile-grid thesis --sound-speed thesis
 done
 python examples/analyze_orbit.py \
     runs/rg1-tides-dp-python.npz runs/rg3-tides-dp-python.npz \
@@ -46,6 +46,18 @@ python examples/analyze_orbit.py \
 ```
 
 The analysis writes PNG and PDF versions to the selected directory. Each new orbit carries its masses, profile, history index, original case settings, solver and backend. Orbit time is in days, separation in solar radii and phase in radians. The stored angular velocity is in radians per day. Use an explicit `--output` filename when varying a preset so you can keep both runs.
+
+## Rerun the four giants on a cluster
+
+From the checkout, activate the Python environment and run the profile check once. The batch runs use cell-centered MESA thermodynamics, adiabatic sound speed and the first core/companion Roche-lobe or contact event. The figure job reads all four completed trajectories and writes `snr.csv` plus the PNG and PDF in `runs/giant-endpoints/roche-mesa-mesa/`. Each output row identifies the stellar profile, sound speed, terminal event and final separation. [Endpoint and profile audit](docs/numerical-notes.md#stellar-profiles-and-stopping-separations)
+
+```bash
+python examples/check_profiles.py
+orbit_job=$(sbatch --parsable --array=0-3 --time=06:00:00 --mem=4G examples/giant_batch.sh orbit)
+sbatch --dependency=afterok:"${orbit_job%%;*}" --time=01:00:00 --mem=8G examples/giant_batch.sh figures
+```
+
+Supply the cluster's account or partition flags if required. Outside Slurm, run `bash examples/giant_batch.sh orbit INDEX` for indices 0 through 3, then `bash examples/giant_batch.sh figures`. To quantify endpoint dependence, repeat both stages with `export STOP_RULE=contact`. To isolate the sound-speed assumption, use `SOUND_SPEED=thesis` with the same endpoint and mesh. Each combination writes a separate directory. The general orbit CLI retains the thesis sound-speed default for controlled comparisons. The cluster script explicitly selects `mesa`.
 
 ## Choose a calculation
 

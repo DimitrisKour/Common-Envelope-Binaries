@@ -3,7 +3,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-from .internal_structure import internal_structure
+from .internal_structure import load_profile_files
 from .paths import MESA_DIR
 
 
@@ -57,8 +57,18 @@ PROFILES = {row["model"]: row for row in _rows("profiles.csv")}
 ARCHIVES = {row["path"]: (row["case"], row["solver"]) for row in _rows("archives.csv")}
 
 
+def load_profile(model, mesa_dir=MESA_DIR, *, grid="mesa"):
+    preset = PROFILES[model]
+    directory = Path(mesa_dir) / preset["directory"]
+    number = int(Path(preset["profile"]).stem.removeprefix("profile"))
+    with (directory / "profiles.index").open() as stream:
+        next(stream)
+        matches = [int(cols[0]) for line in stream if (cols := line.split()) and int(cols[2]) == number]
+    if len(matches) != 1:
+        raise ValueError(f"{directory}/profiles.index: expected one entry for profile {number}")
+    return load_profile_files(directory / "trimmed_history.data", directory / preset["profile"],
+                              expected_model=matches[0], grid=grid)
+
+
 def load_star(model, mesa_dir=MESA_DIR):
-    profile = PROFILES[model]
-    directory = Path(mesa_dir) / profile["directory"]
-    return internal_structure(directory / "trimmed_history.data", directory / profile["profile"],
-                              int(profile["history_index"]), plot=False)
+    return load_profile(model, mesa_dir).values

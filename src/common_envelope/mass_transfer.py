@@ -11,6 +11,8 @@ Units / conventions:
 """
 
 import numpy as np
+
+from .endpoints import eggleton_RL_over_a
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
@@ -188,18 +190,6 @@ def x1_x2_from_q(q):
     L1x, _ = L1_point(q)
     return L1x, 1.0 - L1x
 
-
-def eggleton_RL_over_a(q_for_star):
-    """
-    Eggleton (1983) Roche lobe radius approximation:
-    R_L / a = 0.49 q^{2/3} / (0.6 q^{2/3} + ln(1 + q^{1/3})),
-    where q_for_star = M_star / M_companion.
-
-    Useful as a fast analytic alternative (gives a spherical-equivalent Roche radius).
-    """
-    q = q_for_star
-    q23 = q**(2.0/3.0)
-    return 0.49 * q23 / (0.6 * q23 + np.log(1.0 + q**(1.0/3.0)))
 
 def critical_separations_for_mwd(mwd, mms_array,
                                  donor_is='ms',  # 'ms' means main-sequence star will be checked for overflow
