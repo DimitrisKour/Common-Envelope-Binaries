@@ -1,0 +1,12 @@
+model,directory,profile,history_index
+ms1,one_solar_mass,profile9.data,299
+ms3,three_solar_mass,profile6.data,249
+ms5,five_solar_mass,profile6.data,249
+ms10,ten_solar_mass,profile13.data,274
+rg1,one_solar_mass,profile20.data,799
+rg3,three_solar_mass,profile160.data,7764
+rg5,five_solar_mass,profile75.data,3565
+rg10,ten_solar_mass,profile61.data,1395
+rg5-p85,five_solar_mass,profile85.data,3908
+ms0.5,half_solar_mass,profile9.data,299
+rg0.5,half_solar_mass,profile35.data,1599

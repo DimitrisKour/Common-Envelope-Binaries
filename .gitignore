@@ -6,3 +6,13 @@ trimmed_history.data
 *.log
 
 # Ignore any other large files you don’t want on GitHub
+
+__pycache__/
+.ipynb_checkpoints/
+*.py[cod]
+*.so
+.venv/
+*.egg-info/
+build/
+/src/common_envelope/ode_integrators.c
+/runs/

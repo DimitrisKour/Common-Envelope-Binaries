@@ -1,0 +1,70 @@
+# Gravitational waves from common-envelope binary inspirals
+
+Computational companion to the physics thesis *Gravitational Wave Emission from Binary Common Envelope Inspirals*. The code integrates a compact companion's orbit through a MESA stellar profile under gas dynamical friction, with optional tidal interactions. A saved trajectory supplies the quadrupole waveforms and the comparison with LISA sensitivity.
+
+| Relative orbit | Characteristic strain and LISA noise |
+| :---: | :---: |
+| ![Relative orbit in solar radii for the non-tidal main-sequence model](docs/orbit.png) | ![Characteristic strains for the same binary with and without tides at 7 kpc, and the LISA noise curve](docs/sensitivity.png) |
+
+Both panels use the thesis 1 M☉ main-sequence model (MESA model 300, profile 9) and a 1 M☉ white dwarf. The orbit starts at the stellar radius minus the white dwarf radius. The right panel compares fresh Dormand–Prince integrations at a distance of 7 kpc, inclination π/2 and waveform sampling interval of 5 seconds. The dashed curve comes from the included LISA noise table.
+
+## Reproduce the figures
+
+Run from the root of a checkout with Python 3.10 or later. On a cluster, run the integrations in a compute allocation. The plotting command works without a display.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+
+python examples/run_inspiral.py --case ms1
+python examples/run_inspiral.py --case ms1-tides
+
+python examples/analyze_orbit.py runs/ms1-dp-python.npz \
+    --plots orbit --output runs/figures
+python examples/analyze_orbit.py runs/ms1-dp-python.npz runs/ms1-tides-dp-python.npz \
+    --plots sensitivity --distance 7 --dt 5 --output runs/figures
+```
+
+The analysis writes PNG and PDF versions to the selected directory. Each new orbit carries its masses, profile, history index, original case settings, solver and backend. Orbit time is in days, separation in solar radii and phase in radians. The stored angular velocity is in radians per day. Use an explicit `--output` filename when varying a preset so you can keep both runs.
+
+## Choose a calculation
+
+| Task | Example |
+| --- | --- |
+| See the available cases and options | `python examples/run_inspiral.py --help` |
+| Integrate a giant with the Fehlberg solver | `python examples/run_inspiral.py --case rg1 --solver rkf` |
+| Run a short tidal calculation | `python examples/run_inspiral.py --case rg1-tides --max-days 2 --output runs/rg1-tides-2d.npz` |
+| Analyze a thesis archive | `python examples/analyze_orbit.py "04a-Results/04a - 02.pkl" --plots waveform spectrum sensitivity` |
+| Compare the original integrators | `python examples/analyze_orbit.py "04a-Results/04a - 01.pkl" "04a-Results/04a - 02.pkl" --plots diagnostics` |
+| Make a chirp-mass versus distance SNR grid | `python examples/analyze_orbit.py "04a-Results/04a - 02.pkl" "04a-Results/04a - 06.pkl" "04a-Results/04a - 08.pkl" "04a-Results/04a - 10.pkl" --plots snr-grid` |
+| Compare the circular-orbit drag diagnostic in MS and giant stars | `python examples/compare_drag.py --mass 1` |
+| Reproduce the Roche-overflow example | `python examples/roche_overflow.py` |
+
+The [case catalogue](src/common_envelope/cases.csv) contains the parameters used by the original drivers. Names beginning with `ms` and `rg` select main-sequence and giant models. The `-tides` suffix selects a tidal calculation. The `light-` and `extra-` families reproduce the light-companion and supplementary experiments. The two 5 M☉ giant profiles have separate presets, `rg5` and `rg5-p85`. The [profile catalogue](src/common_envelope/profiles.csv) pairs each filename with its zero-based history row. The [archive map](src/common_envelope/archives.csv) also includes the old paths for experiments whose outputs were stored outside Git.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| [src/common_envelope/](src/common_envelope/) | Orbit equations, integrators, stellar structure, waveforms, diagnostics, I/O and case catalogues |
+| [data/mesa/](data/mesa/) | Five original MESA-Web datasets with profiles and histories |
+| [data/lisasens.txt](data/lisasens.txt) | LISA frequency and noise spectral density table |
+| [examples/](examples/) | Runnable analyses and [original notebooks](examples/notebooks/), including the Roche potential and symbolic quadrupole derivation |
+| `04a-Results/`, `04b-Results/`, `06a-Results/`, `06b-Results/` | Archived thesis runs in their original locations, with pickle payloads tracked by Git LFS |
+| [results/](results/) | Archived SNR-grid and critical-separation figures |
+| `runs/` | Local output from new integrations and figures |
+
+Use `git lfs pull` in the checkout to download archived pickle payloads. The packaged MESA and LISA inputs are ordinary Git files. An editable installation resolves them from the checkout, or you can set `CE_DATA_DIR` to the absolute path of a separate data directory. Some original notebook and figure styles use LaTeX.
+
+## Numerical methods
+
+Both Python solvers use fifth-order updates with the original radius-dependent step sizes and stopping rule. The optional Cython implementations retain their own historical inner step. To build them in the checkout with a C compiler and Python development headers:
+
+```bash
+python -m pip install -e '.[cython]'
+python setup.py build_ext --inplace
+python examples/run_inspiral.py --case ms1 --backend cython
+```
+
+Run `python -m unittest discover -s tests` for the step-selection and stopping regression. The [numerical notes](docs/numerical-notes.md) record the source-level differences between model families, the Betelgeuse setup and the validation scope.

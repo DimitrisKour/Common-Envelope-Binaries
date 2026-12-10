@@ -1,11 +1,15 @@
-from setuptools import setup
-from Cython.Build import cythonize
-import numpy
+"""Build the optional thesis integrators with python setup.py build_ext --inplace."""
+import sys
+from setuptools import Extension, setup
 
-setup(
-    ext_modules = cythonize("ode_integrators.pyx", language_level="3"),
-    include_dirs=[numpy.get_include()],
-)
+extensions = []
+if "build_ext" in sys.argv:
+    import numpy as np
+    from Cython.Build import cythonize
 
-# To build the extension, you would run:
-# python setup.py build_ext --inplace
+    extension = Extension("common_envelope.ode_integrators",
+                          ["src/common_envelope/ode_integrators.pyx"],
+                          include_dirs=[np.get_include()])
+    extensions = cythonize([extension], language_level=3)
+
+setup(ext_modules=extensions)
