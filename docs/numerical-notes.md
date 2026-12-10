@@ -21,7 +21,7 @@ The archived pickles are separate historical products. The LFS pointer for the o
 
 ## Fourier comparison
 
-For the default transform, the magnitude of the continuous Fourier transform of each polarization is approximated by `dt_seconds * abs(rfft(h * window, n=fft_size))`. The Blackman–Harris window spans the physical record. Extra zeros refine the frequency grid. A shorter sampling interval extends the Nyquist frequency. The amplitude describes the tapered signal, with no sinusoidal coherent-gain correction. The historical transform instead applied the first half of a window twice the record length and used `86400 / sqrt(fft_size)` as its amplitude scale when the padding factor was two.
+For the default transform, the magnitude of the continuous Fourier transform of each polarization is approximated by `dt_seconds * abs(rfft(h * window, n=fft_size))`. The default Tukey window spans the physical record and tapers its edges. The controlled comparison below used a Blackman–Harris window. Extra zeros refine the frequency grid. A shorter sampling interval extends the Nyquist frequency. The amplitude describes the tapered signal, with no sinusoidal coherent-gain correction. The historical transform instead applied the first half of a window twice the record length and used `86400 / sqrt(fft_size)` as its amplitude scale when the padding factor was two.
 
 The table isolates these effects on the **same 1 M☉ giant trajectory and original 5-second grid**, holding the source distance, inclination, detector response and noise curve fixed. Entries give the **maximum pointwise ratio** of characteristic strain to the plotted LISA noise curve between 10⁻⁵ and 0.1 Hz. All four maxima occur near 3.16 mHz. The ratio is distinct from an integrated matched-filter SNR.
 
@@ -32,15 +32,15 @@ The table isolates these effects on the **same 1 M☉ giant trajectory and ori
 
 With padding by a factor of two, the old window attained nearly its maximum at the last physical sample, followed by a jump to zero. The full-record window tapers the terminal plunge strongly. Recovering a physical detectability estimate for an inspiral with an abrupt model endpoint requires assessing how the waveform should end and how sensitive the answer is to the taper. The corrected FFT alone addresses the transform of the specified finite signal. The detector response and tabulated noise conversion in the plotted comparison follow the original thesis convention.
 
-The 2-second README run gives a peak ratio of 4.25 × 10⁻⁵ for this system. The FFT uses all samples. For long spectra the renderer retains local minima and maxima in logarithmic frequency bins to keep the PDF tractable.
+The earlier 2-second Blackman–Harris run gave a peak ratio of 4.25 × 10⁻⁵ for this system. The FFT uses all samples. For long spectra the renderer retains local minima and maxima in logarithmic frequency bins to keep the PDF tractable.
 
 ## Window and SNR audit
 
 The 1 M☉ giant spends about 45 days in the integration and only 45 minutes above a quadrupole frequency of 3 mHz, estimated from the orbital angular velocity divided by π. At the endpoint its GW period is 125 s. A full-record Blackman–Harris window gives this final interval almost zero weight. A blanket correction for window gain cannot restore the spectrum of a strongly evolving inspiral.
 
-For this audit all four saved DP trajectories use the README orientation and distance (edge-on, 7 kpc). The integration band is 10⁻⁵–0.1 Hz and the cadence is 5 s. The table gives **integrated amplitude SNR**. The first pair of columns keeps the repository detector weighting fixed. The last three use a one-sided effective LISA strain PSD, including the four-year Galactic confusion fit, with the response included in the denominator once. Four years parameterizes the foreground fit only. The signal duration is the duration of each simulated inspiral.
+For this audit all four saved DP trajectories use the README orientation and distance (edge-on, 7 kpc). The integration band is 10⁻⁵–0.1 Hz and the cadence is 5 s. The table gives **integrated amplitude SNR**. The first pair of columns keeps the original thesis detector weighting fixed. The last three use a one-sided effective LISA strain PSD, including the four-year Galactic confusion fit, with the response included in the denominator once. Four years parameterizes the foreground fit only. The signal duration is the duration of each simulated inspiral.
 
-| Initial giant mass (M☉) | Repository, full BH | Repository, 3 cycles | Effective PSD, 1 cycle | Effective PSD, 3 cycles | Effective PSD, 10 cycles |
+| Initial giant mass (M☉) | Thesis noise, full BH | Thesis noise, 3 cycles | Effective PSD, 1 cycle | Effective PSD, 3 cycles | Effective PSD, 10 cycles |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 1.51e-5 | 0.242 | 0.621 | 0.618 | 0.576 |
 | 3 | 1.05e-5 | 0.154 | 0.422 | 0.385 | 0.202 |
@@ -51,6 +51,23 @@ To reproduce the short tapers, use a symmetric Tukey window on the physical samp
 
 **Normalization checks.** Time-domain strain is dimensionless, each Fourier amplitude has units of seconds, the one-sided strain PSD has units of seconds and the integrated SNR is dimensionless. A rectangularly windowed bin-centred cosine of amplitude A returns A N Δt/2 in its positive-frequency bin. Parseval's identity agrees to within 5e-16 relative error for both the rectangular and Blackman–Harris windows at 1×, 2× and 4× padding. An independent circular-quadrupole calculation in SI agrees with the code to about 0.3% using the repository's rounded stellar-unit constants. For the actual 1 M☉ giant, a separate Cartesian projection using accelerations evaluated from the orbit equations was compared with the interpolated, finite-difference implementation at sampled times including the final plunge (2 s cadence, observer azimuth 0.28 and inclination 0.7 radians). Relative rms residuals are 0.057% in plus and 0.017% in cross. These checks cover normalization and extraction within the specified point-mass quadrupole model.
 
-**Detector inconsistency in the thesis convention.** The README plot uses the square root of frequency times half the tabulated PSD for its noise amplitude. The SNR integrator uses the full table. With the present characteristic strain, integrating the plotted squared signal-to-noise ratio over log frequency gives twice the reported squared SNR in the same band. The SNR routine also extrapolates the table below 10⁻⁵ Hz. The audit restricts both integrations to a common tabulated band. The file has no header identifying its response, channel, foreground or sidedness conventions. The effective-PSD columns therefore use the independently specified model above.
+**Detector inconsistency in the thesis convention.** The earlier README plot used the square root of frequency times half the tabulated PSD for its noise amplitude. The historical SNR integrator used the full table. With the historical characteristic strain, integrating the plotted squared signal-to-noise ratio over log frequency gives twice the reported squared SNR in the same band. The historical SNR routine also extrapolated the table below 10⁻⁵ Hz. The audit restricts both integrations to a common tabulated band. The file has no header identifying its response, channel, foreground or sidedness conventions. The current defaults and the effective-PSD columns use the independently specified model above.
 
 Ginat et al. use a Tukey window and report compact-envelope LISA SNRs of 4.6, 0.42 and 0.57 for a 0.6 M☉ white dwarf with 5, 8 and 15 M☉ donors at 10 kpc. Their giants were evolved to 110 solar radii and their modeled evolution includes a terminal high-amplitude burst. The thesis giant runs stop at the core radius plus six companion radii. A direct reproduction requires matching the profiles, stopping condition, source orientation and detector convention. [Ginat et al., Sections 3–4 and Table 1](https://doi.org/10.1093/mnras/staa465)
+
+## LISA noise curve check
+
+Both the plot and the integral now use the effective one-sided strain PSD from Eqs. (13) and (14) of Robson, Cornish & Liu, with the four-year confusion foreground. The source characteristic strain is `2 f sqrt(|hp|² + |hx|²)`. The characteristic noise is `sqrt(f Sn)`. Integrating the squared ratio over log frequency gives the same squared SNR as integrating `4 (|hp|² + |hx|²) / Sn` over frequency. The default SNR integrates the available FFT bins from 10⁻⁵ to 0.1 Hz. The figure's frequency limits only change the display. Each Tukey edge spans three terminal GW periods by default, capped at half the record for short trajectories.
+
+I compared the columns of the original headerless noise file with the published sensitivity in the same units. Across the plotted band, 10⁻⁵–0.2 Hz, **half the archived PSD agrees within 0.5% with the instrument term in the simplified Eq. (1)** and within 1.8% with the instrument term in Eq. (13). This supports dividing that particular table by two for the two-channel instrument sensitivity. Numerical agreement alone cannot establish the file's original channel or sidedness convention. The new analytic PSD already includes the two-channel response. Applying another factor of one half to it would lower the characteristic noise by a factor of √2.
+
+| Frequency (mHz) | Historical table, sqrt(f S_table / 2) | New analytic curve, sqrt(f Sn) | Published numerical response + foreground |
+| ---: | ---: | ---: | ---: |
+| 0.1 | 4.597e-19 | 4.628e-19 | 4.628e-19 |
+| 1 | 4.045e-21 | 9.109e-21 | 9.108e-21 |
+| 3 | 9.582e-22 | 9.684e-22 | 9.653e-22 |
+| 10 | 1.204e-21 | 1.201e-21 | 1.166e-21 |
+| 100 | 1.469e-20 | 1.459e-20 | 1.269e-20 |
+| 200 | 4.066e-20 | 4.037e-20 | 3.582e-20 |
+
+The reference column combines the authors' tabulated single-channel response multiplied by two, their Michelson instrument power and the four-year Galactic foreground. The analytic and tabulated-response characteristic noise amplitudes agree within 3.1% from 10⁻⁵ to 0.01 Hz. At higher frequencies the analytic approximation smooths structure in the numerical response. The historical table follows the instrument curve through the millihertz foreground feature. [Published model](https://arxiv.org/abs/1803.01944) · [Authors' numerical response and code](https://github.com/eXtremeGravityInstitute/LISA_Sensitivity)

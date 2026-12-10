@@ -3,10 +3,12 @@ import unittest
 
 import numpy as np
 from scipy import constants as si
+from scipy.integrate import trapezoid
 from scipy.fft import next_fast_len, rfft, rfftfreq
-from scipy.signal.windows import blackmanharris
+from scipy.signal.windows import blackmanharris, tukey
 
-from common_envelope.waveforms import _spectrum, h
+from common_envelope.lisa import characteristic_strain, lisa_psd, noise_curve
+from common_envelope.waveforms import SNR, _spectrum, h
 
 
 def circular_orbit(duration, start=0):
@@ -24,7 +26,8 @@ class WaveformFFTTests(unittest.TestCase):
             cadence = (t[-1] - t[0])*86400/(len(t)-1)
             np.testing.assert_allclose(f, rfftfreq(nfft, cadence), rtol=2e-14)
             for polarization, amplitude in ((plus, hp), (cross, hx)):
-                expected = cadence*abs(rfft(polarization*blackmanharris(len(t)), n=nfft))
+                window = tukey(len(t), 2 * 3 * 50 / ((t[-1] - t[0])*86400))
+                expected = cadence*abs(rfft(polarization*window, n=nfft))
                 np.testing.assert_allclose(amplitude, expected, rtol=1e-12, atol=1e-38)
             self.assertGreater(f[-1], 0.1)
 
@@ -71,6 +74,26 @@ class WaveformFFTTests(unittest.TestCase):
             # Original constants in stellar units are rounded to about 0.3%.
             for actual, expected in ((plus, expected_plus), (cross, expected_cross)):
                 np.testing.assert_allclose(actual, expected, rtol=0.004, atol=scale*1e-11)
+
+    def test_variable_taper_length(self):
+        for cycles in (0, 1, 10):
+            t, p, _, _, hp, _ = h(*circular_orbit(510), 1, 1, 7, 0, 0,
+                                  dt=2, pad_factor=1, taper_cycles=cycles)
+            dt = 86400*(t[-1] - t[0])/(len(t)-1)
+            window = tukey(len(t), min(1, 2*cycles*50/((len(t)-1)*dt)))
+            np.testing.assert_allclose(hp, dt*abs(rfft(p*window)), atol=10*np.finfo(float).eps*hp.max(), rtol=1e-10)
+
+    def test_noise_and_snr_use_one_effective_psd(self):
+        # Independent reference including four-year confusion and the authors'
+        # tabulated two-channel response (R.txt). Eq. 13 fits it at these bins.
+        f = np.array([0.001, 0.003, 0.01])
+        reference_hn = [9.1079e-21, 9.6533e-22, 1.1660e-21]
+        np.testing.assert_allclose(np.sqrt(f*lisa_psd(f)), reference_hn, atol=0, rtol=0.031)
+        f, hn = noise_curve(1e-5, 0.1)
+        hp = 2e-20*np.exp(-f/0.004)
+        hx = 1j*hp/2
+        from_plot = trapezoid((characteristic_strain(f, hp, hx)/hn)**2, np.log(f))
+        np.testing.assert_allclose(SNR(f, hp, hx, 7)**2, from_plot, rtol=4e-6, atol=0)
 
     def test_thesis_mode(self):
         orbit = circular_orbit(512)

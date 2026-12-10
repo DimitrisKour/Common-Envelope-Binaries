@@ -4,8 +4,8 @@ import numpy as np
 
 from .catalogue import CASES
 from .orbits import read_orbit
-from .paths import LISA_NOISE
-from .waveforms import R, SNR, h, snr_grids
+from .lisa import characteristic_strain, noise_curve
+from .waveforms import SNR, h, snr_grids
 
 
 def save(fig, directory, name):
@@ -30,7 +30,7 @@ def _plot_spectrum(ax, f, hc, style):
     ax.loglog(f[indices], hc[indices], **style)
 
 
-def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="physical", frequency_range=None):
+def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="physical", frequency_range=None, taper_cycles=None):
     directory.mkdir(parents=True, exist_ok=True)
     if "diagnostics" in plots:
         from .solver_comparison import compare_solvers
@@ -61,7 +61,7 @@ def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="ph
             continue
         if len(time) < 2:
             raise ValueError(f"{path}: orbit is too short for waveform sampling at {dt:g} s")
-        t, plus, cross, f, hp, hx = h(*orbit, meta["m1"], meta["m2"], distance, phi, theta, dt=dt, convention=convention)
+        t, plus, cross, f, hp, hx = h(*orbit, meta["m1"], meta["m2"], distance, phi, theta, dt=dt, convention=convention, taper_cycles=taper_cycles)
         snrs.append(SNR(f, hp, hx, distance))
         m1, m2 = meta["m1"], meta["m2"]
         masses.append((m1 * m2)**(3/5) / (m1 + m2)**(1/5))
@@ -79,7 +79,7 @@ def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="ph
             ax.set(xlabel="Frequency [Hz]", ylabel="Fourier amplitude [Hz$^{-1}$]",
                    title="Gravitational-wave spectrum")
         if "sensitivity" in plots:
-            hc = 2 * f * np.sqrt(R(f) * (hp**2 + hx**2))
+            hc = characteristic_strain(f, hp, hx)
             chirp = masses[-1]
             sensitivity_style = dict(style, label=rf"{label}, $\mathcal{{M}}={chirp:.2f}\,M_\odot$")
             if case.name in {"rg1-tides", "rg3-tides", "rg5-tides", "rg10-tides"}:
@@ -88,9 +88,9 @@ def analyze(paths, plots, directory, distance, dt, phi, theta, *, convention="ph
             _plot_spectrum(fig_axes["sensitivity"][1], f, hc, sensitivity_style)
         del t, plus, cross, f, hp, hx
     if "sensitivity" in plots:
-        f_noise, psd = np.loadtxt(LISA_NOISE, unpack=True)
+        f_noise, hn = noise_curve(*(frequency_range or (1e-5, 1.0)))
         ax = fig_axes["sensitivity"][1]
-        ax.loglog(f_noise, np.sqrt(f_noise * psd / 2), "--", color="black", linewidth=1.4, label="LISA sensitivity")
+        ax.loglog(f_noise, hn, "--", color="black", linewidth=1.4, label="LISA sensitivity")
         ax.set(xlabel=r"Frequency [$\mathrm{Hz}$]", ylabel="Characteristic strain")
         if frequency_range:
             ax.set_xlim(*frequency_range)

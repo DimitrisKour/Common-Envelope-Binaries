@@ -7,8 +7,8 @@ import numpy as np
 from scipy.interpolate import PchipInterpolator
 
 from .constants import G, c
-from .paths import LISA_NOISE
-from scipy.signal.windows import blackmanharris
+from .lisa import R, SNR_BAND, characteristic_strain, lisa_psd, noise_curve
+from scipy.signal.windows import blackmanharris, tukey
 from scipy.integrate import trapezoid
 from scipy.fft import next_fast_len, rfft, rfftfreq
 
@@ -61,13 +61,14 @@ def _spectrum(signal, window, fft_size, scale):
 
 
 def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2,
-      *, convention="physical"):
+      *, convention="physical", taper_cycles=None):
     """Return uniform time [days], h+, hx, f [Hz], |h+(f)| and |hx(f)| [s].
 
     dt is the requested maximum waveform spacing in seconds. The physical grid
     includes both trajectory endpoints. Its actual spacing normalizes the
     continuous Fourier transform of the tapered finite record. pad_factor
-    refines the frequency grid. The thesis convention reproduces the old grid,
+    refines the frequency grid. Each Tukey edge spans taper_cycles terminal GW
+    periods (default 3), capped at half the record. The thesis convention reproduces the old grid,
     padded-window placement, and FFT amplitude scaling.
     """
     t = np.asarray(t)
@@ -77,6 +78,14 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2,
         raise ValueError("dt must be positive and pad_factor must be at least one.")
     if convention not in ("physical", "thesis"):
         raise ValueError(f"Unknown Fourier convention: {convention!r}")
+
+    if taper_cycles is not None:
+        if convention == "thesis":
+            raise ValueError("taper_cycles applies only to the physical FFT.")
+        if not np.isfinite(taper_cycles) or taper_cycles < 0:
+            raise ValueError("taper_cycles must be finite and nonnegative.")
+    else:
+        taper_cycles = 3
 
     seconds_per_day = 86400.0
     days_per_second = 1 / seconds_per_day
@@ -119,38 +128,33 @@ def h(t, r, phi, vr, vphi, m1, m2, d, phi_n, theta_n, dt=5, pad_factor=2,
 
     step_seconds = (uniform[-1] - uniform[0]) * seconds_per_day / (n - 1)
     fft_size = next_fast_len(requested, real=True) if pad_factor > 1 else n
-    window = blackmanharris(n)
+    # The quadrupole cycles twice per orbit. Angular velocity is in rad/day.
+    record_cycles = abs(vphi[-1]) * (t[-1] - t[0]) / np.pi
+    if taper_cycles == 0:
+        alpha = 0.0
+    elif record_cycles == 0:
+        alpha = 1.0
+    else:
+        alpha = min(1.0, 2 * taper_cycles / record_cycles)
+    window = tukey(n, alpha=alpha)
     return (uniform, plus, cross, rfftfreq(fft_size, step_seconds),
             _spectrum(plus, window, fft_size, step_seconds),
             _spectrum(cross, window, fft_size, step_seconds))
 
 
-def R(f):
-    """
-    Sky and polarization averaged signal response function for LISA. Based on arXiv:1803.01944v2  [astro-ph.HE]  15 Oct 2018.
-    """
-
-    f_star = 19.09 * (10**(-3)) # mHz
-
-    return (3 / 10) * 1 / (1 + 0.6*((f / f_star)**2))
-
 def SNR(f, hp, hx, d):
-    # Read data from lisasens.txt. (Sn^{double_sided} = 1/2 * Sn)
-    data = np.loadtxt(LISA_NOISE)
-    frequencies, Sn = data[:, 0], data[:, 1]  # Assuming lisasens.txt has two columns
+    """Matched-filter SNR for a fixed inclination, averaged over detector sky and polarization.
 
-    # Interpolate Sn with respect to frequencies. Then get a new Sn array with respect to f.
-    Sn_interp = PchipInterpolator(frequencies, Sn)
-    Sn = Sn_interp(f)
-
-    R_f = R(f)
-
-    # Calculate integrand.
-    integrand = 4 * (R_f * (np.abs(hx)**2 + np.abs(hp)**2)) / Sn
-
-    # Calculate SNR using numerical integration
-    integral = trapezoid(integrand, f)
-    snr = np.sqrt(integral)
+    Integrate the available positive FFT bins in SNR_BAND using the one-sided
+    effective PSD. The Fourier amplitudes already include the distance scaling.
+    """
+    f = np.asarray(f)
+    in_band = (f >= SNR_BAND[0]) & (f <= SNR_BAND[1])
+    if np.count_nonzero(in_band) < 2:
+        raise ValueError("SNR requires at least two Fourier bins in the integration band.")
+    frequencies = f[in_band]
+    power = np.abs(np.asarray(hp)[in_band])**2 + np.abs(np.asarray(hx)[in_band])**2
+    snr = np.sqrt(trapezoid(4 * power / lisa_psd(frequencies), frequencies))
 
     print(f"\nDistance from the source: {d} kpc.")
     print(f"Calculated SNR: {snr}\n")
@@ -398,12 +402,7 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
     - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
 
     Note:
-    The function reads LISA sensitivity data from "lisasens.txt" and calculates
-    the characteristic strain hn for plotting. It then plots the gravitational
-    waveforms hc_i for sources 1 to 4, as well as the LISA sensitivity curve.
-
-    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
-    where Sn is the noise spectral density.
+    The comparison uses the one-sided effective LISA noise PSD.
 
     The strains are plotted against frequency in log-log scale.
 
@@ -412,21 +411,11 @@ def Sensitivity_Curves_all(f_1, hpf_1, hxf_1,
 
     """
     
-    # Read data from lisasens.txt.
-    data = np.loadtxt(LISA_NOISE)
-    frequencies, Sn = data[:, 0], data[:, 1]
-    hn = np.sqrt(frequencies * Sn / 2)
-
-    # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
-    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(R(f_1) * (hpf_1**2 + hxf_1**2)) 
-    hc_1 = 2 * f_1 * hf_1 
-    hf_2 = np.sqrt(R(f_2) * (hpf_2**2 + hxf_2**2))
-    hc_2 = 2 * f_2 * hf_2 
-    hf_3 = np.sqrt(R(f_3) * (hpf_3**2 + hxf_3**2)) 
-    hc_3 = 2 * f_3 * hf_3 
-    hf_4 = np.sqrt(R(f_4) * (hpf_4**2 + hxf_4**2)) 
-    hc_4 = 2 * f_4 * hf_4
+    frequencies, hn = noise_curve(lim1, lim2)
+    hc_1 = characteristic_strain(f_1, hpf_1, hxf_1)
+    hc_2 = characteristic_strain(f_2, hpf_2, hxf_2)
+    hc_3 = characteristic_strain(f_3, hpf_3, hxf_3)
+    hc_4 = characteristic_strain(f_4, hpf_4, hxf_4)
 
     # Plot.
     fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)
@@ -460,26 +449,13 @@ def Sensitivity_Curve_single(f, hpf, hxf,
     - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
 
     Note:
-    The function reads LISA sensitivity data from "lisasens.txt" and calculates
-    the characteristic strain hn for plotting. It then plots the gravitational
-    waveform hc of the source, as well as the LISA sensitivity curve.
-
-    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
-    where Sn is the noise spectral density.
+    The comparison uses the one-sided effective LISA noise PSD.
 
     The strains are plotted against frequency in log-log scale.
     """
     
-    # Read data from lisasens.txt.
-    data = np.loadtxt(LISA_NOISE)
-    frequencies, Sn = data[:, 0], data[:, 1]
-    hn = np.sqrt(frequencies * Sn / 2)
-
-    # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
-    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    R_f = R(f)
-    hf = np.sqrt(R_f * (hpf**2 + hxf**2)) 
-    hc = 2 * f * hf
+    frequencies, hn = noise_curve(lim1, lim2)
+    hc = characteristic_strain(f, hpf, hxf)
 
     # Plot.
     fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)
@@ -513,12 +489,7 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
     - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
 
     Note:
-    The function reads LISA sensitivity data from "lisasens.txt" and calculates
-    the characteristic strain hn for plotting. It then calculates the gravitational
-    waveforms hc_i and plots them for sources 1 to 3, along with the LISA sensitivity curve.
-
-    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
-    where Sn is the noise spectral density.
+    The comparison uses the one-sided effective LISA noise PSD.
 
     The strains are plotted against frequency in log-log scale.
 
@@ -527,19 +498,10 @@ def Sensitivity_Curves_strong(t_1, f_1, hpf_1, hxf_1,
 
     """
     
-    # Read data from lisasens.txt.
-    data = np.loadtxt(LISA_NOISE)
-    frequencies, Sn = data[:, 0], data[:, 1]
-    hn = np.sqrt(frequencies * Sn / 2)
-
-    # Calculate \tilde{h}(f) = \tilde{h}_{+}(f) + \tilde{h}_{\times}(f).
-    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(R(f_1) * (hpf_1**2 + hxf_1**2)) 
-    hc_1 = 2 * f_1 * hf_1
-    hf_2 = np.sqrt(R(f_2) * (hpf_2**2 + hxf_2**2)) 
-    hc_2 = 2 * f_2 * hf_2
-    hf_3 = np.sqrt(R(f_3) * (hpf_3**2 + hxf_3**2)) 
-    hc_3 = 2 * f_3 * hf_3
+    frequencies, hn = noise_curve(lim1, lim2)
+    hc_1 = characteristic_strain(f_1, hpf_1, hxf_1)
+    hc_2 = characteristic_strain(f_2, hpf_2, hxf_2)
+    hc_3 = characteristic_strain(f_3, hpf_3, hxf_3)
 
     # Plot.
     fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)

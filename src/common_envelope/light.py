@@ -1,8 +1,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .paths import LISA_NOISE
-from .waveforms import R
+from .lisa import characteristic_strain, noise_curve
 
 def get_x_y_coordinates_simple(r, phi):
     """
@@ -54,12 +53,7 @@ def Sensitivity_Curves_5(f_1, hpf_1, hxf_1,
     - lim1, lim2, lim3, lim4 (float): Axis limits for the plot.
 
     Note:
-    The function reads LISA sensitivity data from "lisasens.txt" and calculates
-    the characteristic strain hn for plotting. It then plots the gravitational
-    waveforms hc_i for sources 1 to 4, as well as the LISA sensitivity curve.
-
-    The characteristic strain hn is calculated as \sqrt(frequencies * Sn / 2),
-    where Sn is the noise spectral density.
+    The comparison uses the one-sided effective LISA noise PSD.
 
     The strains are plotted against frequency in log-log scale.
 
@@ -68,23 +62,12 @@ def Sensitivity_Curves_5(f_1, hpf_1, hxf_1,
 
     """
     
-    # Read data from lisasens.txt.
-    data = np.loadtxt(LISA_NOISE)
-    frequencies, Sn = data[:, 0], data[:, 1]
-    hn = np.sqrt(frequencies * Sn / 2)
-
-    # Calculate \tilde{h}(f) = \sqrt{\tilde{h}_{+}(f)^2 + \tilde{h}_{\times}(f)^2}.
-    # Calculate h_{c}(f) = 2*f*\tilde{h}(f).
-    hf_1 = np.sqrt(R(f_1) * (hpf_1**2 + hxf_1**2)) 
-    hc_1 = 2 * f_1 * hf_1 
-    hf_2 = np.sqrt(R(f_2) * (hpf_2**2 + hxf_2**2))
-    hc_2 = 2 * f_2 * hf_2 
-    hf_3 = np.sqrt(R(f_3) * (hpf_3**2 + hxf_3**2)) 
-    hc_3 = 2 * f_3 * hf_3 
-    hf_4 = np.sqrt(R(f_4) * (hpf_4**2 + hxf_4**2)) 
-    hc_4 = 2 * f_4 * hf_4
-    hf_5 = np.sqrt(R(f_5) * (hpf_5**2 + hxf_5**2)) 
-    hc_5 = 2 * f_5 * hf_5
+    frequencies, hn = noise_curve(lim1, lim2)
+    hc_1 = characteristic_strain(f_1, hpf_1, hxf_1)
+    hc_2 = characteristic_strain(f_2, hpf_2, hxf_2)
+    hc_3 = characteristic_strain(f_3, hpf_3, hxf_3)
+    hc_4 = characteristic_strain(f_4, hpf_4, hxf_4)
+    hc_5 = characteristic_strain(f_5, hpf_5, hxf_5)
 
     # Plot.
     fig, ax = plt.subplots(1, 1, figsize=(6, 5), tight_layout=True)

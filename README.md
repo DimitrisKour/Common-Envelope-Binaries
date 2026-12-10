@@ -10,11 +10,18 @@ A 1 M☉ white dwarf spirals into the 1 M☉ main-sequence model (MESA model
 
 ### Four tidal giant inspirals
 
-![Characteristic strain for four tidal giant inspirals and the thesis LISA sensitivity curve](results/readme/sensitivity.png)
+![Characteristic strain for four tidal giant inspirals and the two-channel LISA sensitivity curve](results/readme/sensitivity.png)
 
-The initial giant masses are 1, 3, 5 and 10 M☉. Each calculation uses a 1 M☉ white dwarf, tides, the Dormand–Prince solver, a source distance of 7 kpc and inclination π/2. The figure uses freshly integrated trajectories, a 2-second waveform cadence, and a Blackman–Harris window applied before zero-padding. The transform reaches approximately 0.25 Hz. The panel displays 10⁻⁵–0.2 Hz. The extension samples the interpolated trajectory more finely. It does not establish additional resolved orbital structure.
+Each tidal inspiral uses a 1 M☉ white dwarf at 7 kpc, viewed edge-on. The Dormand–Prince trajectories are sampled every 2 seconds. A symmetric Tukey window tapers each edge over three terminal GW periods before zero-padding. The panel shows characteristic strain through 0.2 Hz. The LISA curve uses the one-sided, sky-averaged two-channel effective strain PSD, including the four-year Galactic foreground fit. The same PSD enters the plotted noise and the SNR integral. [Robson, Cornish & Liu (2019)](https://arxiv.org/abs/1803.01944)
 
-The full-record taper strongly suppresses the late plunge. The plotted amplitudes depend on this choice. The [window and SNR audit](docs/numerical-notes.md#window-and-snr-audit) compares the four systems with shorter tapers and a documented LISA noise model. See the [fixed-cadence comparison](docs/numerical-notes.md#fourier-comparison) for the effect on the LISA-band amplitudes. Both figures are also available as [orbit PDF](results/readme/orbit.pdf) and [sensitivity PDF](results/readme/sensitivity.pdf).
+| Initial giant mass (M☉) | Integrated SNR, 10⁻⁵–0.1 Hz |
+| ---: | ---: |
+| 1 | 0.618 |
+| 3 | 0.385 |
+| 5 | 0.306 |
+| 10 | 0.134 |
+
+Use `--taper-cycles 1` or `--taper-cycles 10` to test how strongly the modeled endpoint affects these values. The [window and SNR audit](docs/numerical-notes.md#window-and-snr-audit) gives the comparison. The [noise-curve check](docs/numerical-notes.md#lisa-noise-curve-check) compares the historical noise table and the published sensitivity. Both figures are also available as [orbit PDF](results/readme/orbit.pdf) and [sensitivity PDF](results/readme/sensitivity.pdf).
 
 ## Reproduce the figures
 
@@ -61,7 +68,7 @@ The [case catalogue](src/common_envelope/cases.csv) contains the parameters used
 | --- | --- |
 | [src/common_envelope/](src/common_envelope/) | Orbit equations, integrators, stellar structure, waveforms, diagnostics, I/O and case catalogues |
 | [data/mesa/](data/mesa/) | Five original MESA-Web datasets with profiles and histories |
-| [data/lisasens.txt](data/lisasens.txt) | LISA frequency and noise spectral density table |
+| [data/lisasens.txt](data/lisasens.txt) | Archived thesis LISA noise table |
 | [examples/](examples/) | Runnable analyses and [original notebooks](examples/notebooks/), including the Roche potential and symbolic quadrupole derivation |
 | [results/](results/) | The four archived simulation tasks (04a/04b without tides, 06a/06b with tides), archived SNR grids, critical-separation plots and the README figures |
 | `runs/` | Local output from new integrations and figures |
